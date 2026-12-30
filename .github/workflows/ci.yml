@@ -252,6 +252,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: the measurement baseline is the repository root commit,
+          # resolved dynamically so the gate survives history rewrites and migrations.
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -270,9 +274,9 @@ jobs:
           python -m pytest tests/test_benchmark_compare.py tests/test_benchmark_measurement.py -q
 
       - name: Prepare pinned data and source reference outside the checkout
-        env:
-          REFERENCE_SHA: 7c79432807fce119b2973cdb15509bb4dc215dfc
         run: |
+          REFERENCE_SHA="$(git rev-list --max-parents=0 HEAD | head -1)"
+          echo "measurement reference (root commit): $REFERENCE_SHA"
           curl --connect-timeout 10 --max-time 120 --fail --location --retry 3 \
             https://raw.githubusercontent.com/snap-research/locomo/cbfbc1dba6bc53d00625212a0f22d55ffee7c1fc/data/locomo10.json \
             --output "$RUNNER_TEMP/locomo10.json"
