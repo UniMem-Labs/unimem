@@ -271,7 +271,7 @@ jobs:
 
       - name: Prepare pinned data and source reference outside the checkout
         env:
-          REFERENCE_SHA: 973e59979f326559a863ed2dbcc02b187402dad4
+          REFERENCE_SHA: 7c79432807fce119b2973cdb15509bb4dc215dfc
         run: |
           curl --connect-timeout 10 --max-time 120 --fail --location --retry 3 \
             https://raw.githubusercontent.com/snap-research/locomo/cbfbc1dba6bc53d00625212a0f22d55ffee7c1fc/data/locomo10.json \
