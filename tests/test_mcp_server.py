@@ -561,7 +561,9 @@ def test_approve_refuses_a_lesson_carrying_a_secret(server):
     _capture_pattern(server)
     slug = call(server, "propose_lessons")["candidates"][0]["slug"]
     _fill_in(server, slug)
-    call(server, "draft_lesson", slug=slug, how_to_apply="Use the ops key AKIA" + "IOSFODNN7EXAMPLE to check the queue.")
+    call(
+        server, "draft_lesson", slug=slug, how_to_apply="Use the ops key AKIA" + "IOSFODNN7EXAMPLE to check the queue."
+    )
     out = call(server, "approve_lesson", slug=slug)
     assert not out["ok"]
     assert "secret" in out["error"].lower()
