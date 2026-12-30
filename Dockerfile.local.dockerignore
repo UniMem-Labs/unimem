@@ -1,0 +1,15 @@
+# Build context for Dockerfile.local: the package and its schemas only.
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!unimem/
+!protocol/
+!scripts/compile_extensions.py
+!scripts/license_admin.py
+!hub/
+hub/*
+!hub/requirements-lock.txt
+!deploy/docker/local_entrypoint.py
+**/__pycache__
+**/*.pyc

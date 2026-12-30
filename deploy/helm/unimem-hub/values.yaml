@@ -1,0 +1,77 @@
+image:
+  repository: ""
+  tag: ""
+  digest: ""                              # preferred: sha256:<64 lowercase hex characters>
+  pullPolicy: IfNotPresent
+
+existingSecret: ""
+
+replicaCount: 2
+terminationGracePeriodSeconds: 35
+config:
+  HUB_HOST: "0.0.0.0"
+  HUB_PORT: "8420"
+  HUB_LOG_LEVEL: "INFO"
+  HUB_ALLOW_INSECURE_HTTP: "true"        # TLS ends at the ingress; see hub/DEPLOYMENT.md §10
+  HUB_TRUSTED_PROXY_HOPS: "0"            # set to the exact number of trusted proxies in front
+  HUB_RATE_LIMIT_BACKEND: "postgres"
+  HUB_DB_POOL_SIZE: "10"
+  HUB_DB_MAX_OVERFLOW: "5"
+  HUB_REQUIRE_RLS: "true"
+  HUB_REST_API_ENABLED: "true"           # the /v1 memory, learning and records API for SDKs and plugins
+  HUB_DEPLOYMENT_MODE: "onprem"          # must be allowed by the license in existingSecret's HUB_LICENSE_KEY
+  HUB_REQUIRE_API_KEY_PEPPER: "true"     # existingSecret must hold HUB_API_KEY_PEPPER
+  HUB_READYZ_TIMEOUT_SECONDS: "2"        # below the readiness probe's 3s timeout
+  HUB_GRACEFUL_SHUTDOWN_SECONDS: "30"    # below terminationGracePeriodSeconds
+  HUB_DATA_REGION: ""                    # e.g. eu or us; reported by /disclosure
+  HUB_AUTH_CACHE_SECONDS: ""             # 0-60; revocations reach every replica by NOTIFY (hub/.env.example)
+
+postgres:
+  maxConnections: 0
+
+migrations:
+  enabled: true                          # a pre-install/pre-upgrade hook Job
+  existingSecret: ""                     # dedicated Secret with migration-owner HUB_DATABASE_URL (defaults to existingSecret)
+  databaseUrlKey: "HUB_DATABASE_URL"
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+resources:
+  requests: { cpu: 250m, memory: 256Mi }
+  limits: { cpu: "1", memory: 512Mi }
+
+service:
+  type: ClusterIP
+  port: 8420
+
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  tlsSecretName: ""
+  annotations: {}
+
+networkPolicy:
+  enabled: false
+  allowedNamespaceLabels: []             # e.g. [{kubernetes.io/metadata.name: ingress-nginx}]
+  dnsNamespace: "kube-system"
+  dnsPodLabels: {}                       # e.g. {k8s-app: kube-dns}
+  postgresCIDR: ""                       # egress to the database; empty = allow 5432 outbound except 169.254.0.0/16
+  httpsCIDRs: []                         # explicit HTTPS destinations/proxy CIDRs for webhooks/SSO
+
+metrics:
+  serviceMonitor: false
+  alerts: false
+  tokenSecretKey: ""                     # a key in existingSecret holding HUB_METRICS_TOKEN, if set
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

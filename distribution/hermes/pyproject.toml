@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unimem-hermes"
+version = "1.0.0"
+description = "UniMem self-learning memory provider for Hermes Agent."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools]
+packages = ["unimem_hermes"]
+
+[tool.setuptools.package-data]
+unimem_hermes = ["plugin.yaml"]

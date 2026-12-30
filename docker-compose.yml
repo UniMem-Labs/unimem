@@ -1,0 +1,165 @@
+
+services:
+  db:
+    image: postgres:19@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    environment:
+      POSTGRES_USER: unimem
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-not-for-production}
+      POSTGRES_DB: unimem_hub
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:-change-me-not-for-production}
+    volumes:
+      - hub_pgdata18:/var/lib/postgresql
+      - ./hub/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U unimem -d unimem_hub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build: .
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command: ["python", "-m", "alembic", "-c", "hub/alembic.ini", "upgrade", "head"]
+    environment:
+      HUB_DATABASE_URL: postgresql+asyncpg://unimem:${POSTGRES_PASSWORD:-change-me-not-for-production}@db:5432/unimem_hub
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  hub:
+    build: .
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      HUB_DATABASE_URL: postgresql+asyncpg://unimem_app:${POSTGRES_APP_PASSWORD:-change-me-not-for-production}@db:5432/unimem_hub
+      HUB_HOST: 0.0.0.0
+      HUB_PORT: 8420
+      HUB_LOG_LEVEL: INFO
+      HUB_REQUIRE_RLS: "true"
+      HUB_API_KEY_PEPPER: ${HUB_API_KEY_PEPPER:-}
+      HUB_REQUIRE_API_KEY_PEPPER: ${HUB_REQUIRE_API_KEY_PEPPER:-false}
+      HUB_ENCRYPTION_KEY: ${HUB_ENCRYPTION_KEY:-}
+      HUB_LEDGER_SIGNING_KEY: ${HUB_LEDGER_SIGNING_KEY:-}
+      HUB_ADMIN_TOKEN: ${HUB_ADMIN_TOKEN:-}
+      HUB_METRICS_TOKEN: ${HUB_METRICS_TOKEN:-}
+      HUB_RATE_LIMIT_BACKEND: ${HUB_RATE_LIMIT_BACKEND:-memory}
+      HUB_ALLOW_INSECURE_HTTP: ${HUB_ALLOW_INSECURE_HTTP:-false}
+      HUB_AUTH_ATTEMPTS_PER_MINUTE: ${HUB_AUTH_ATTEMPTS_PER_MINUTE:-60}
+      HUB_AUTH_ATTEMPTS_BURST: ${HUB_AUTH_ATTEMPTS_BURST:-20}
+      HUB_READ_RATE_LIMIT_PER_MINUTE: ${HUB_READ_RATE_LIMIT_PER_MINUTE:-300}
+      HUB_READ_RATE_LIMIT_BURST: ${HUB_READ_RATE_LIMIT_BURST:-60}
+      HUB_CONSOLE_SECRET: ${HUB_CONSOLE_SECRET:-}
+      HUB_SIGNUP_ENABLED: ${HUB_SIGNUP_ENABLED:-false}
+      HUB_COMMONS_EXPORT_ENABLED: ${HUB_COMMONS_EXPORT_ENABLED:-true}
+      # The Hub is a paid edition: compiled images refuse to start without a license key.
+      HUB_LICENSE_KEY: ${HUB_LICENSE_KEY:-}
+      HUB_DEPLOYMENT_MODE: ${HUB_DEPLOYMENT_MODE:-onprem}
+      # The authenticated /v1 memory, learning and records API used by the SDKs and plugins.
+      HUB_REST_API_ENABLED: ${HUB_REST_API_ENABLED:-true}
+    ports:
+      - "127.0.0.1:8420:8420"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8420/readyz', timeout=5).status==200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  # Local runtime, opt-in: `docker compose --profile local up`. The gateway serves the
+  # console and API on :8787; the MCP server shares its store and bearer token.
+  # Settings (e.g. UNIMEM_LLM_PROVIDER) come from an optional .env file;
+  # see .env.example.
+  gateway:
+    profiles: ["local"]
+    build:
+      context: .
+      dockerfile: Dockerfile.local
+    env_file:
+      - path: .env
+        required: false
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Containers and VMs reach this gateway by non-loopback names (the docker host
+    # bridge, the compose service name); the gateway's DNS-rebinding protection
+    # refuses those Host headers unless listed. These two cover the canonical
+    # local topologies — fronting with a real hostname means adding it here or in
+    # .env (comma-separated), never disabling the check.
+    environment:
+      UNIMEM_GATEWAY_ALLOW_HOSTS: ${UNIMEM_GATEWAY_ALLOW_HOSTS:-host.docker.internal,gateway}
+    command: ["gateway", "--host", "0.0.0.0", "--port", "8787"]
+    volumes:
+      - local_store:/data
+    ports:
+      - "127.0.0.1:8787:8787"
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8787/v1/health/ready', timeout=5).status==200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  mcp:
+    profiles: ["local"]
+    build:
+      context: .
+      dockerfile: Dockerfile.local
+    env_file:
+      - path: .env
+        required: false
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Plain HTTP is published on loopback only; put TLS in front for anything wider.
+    command: ["serve", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8421",
+              "--allow-insecure-http", "--allowed-host", "localhost:8421", "--allowed-host", "127.0.0.1:8421"]
+    volumes:
+      - local_store:/data
+    ports:
+      - "127.0.0.1:8421:8421"
+    depends_on:
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      # The MCP process serves :8421; the image default probes the gateway on :8787.
+      # A live MCP listener must reject an unauthenticated request at its boundary.
+      test: ["CMD", "python", "-c",
+             "import http.client,sys; c=http.client.HTTPConnection('127.0.0.1',8421,timeout=2); c.request('POST','/mcp',body='{}',headers={'Content-Type':'application/json'}); sys.exit(0 if c.getresponse().status==401 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  hub_pgdata18:
+  local_store:

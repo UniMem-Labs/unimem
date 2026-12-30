@@ -1,0 +1,851 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+
+import pytest
+import pytest_asyncio
+
+from hub import commons, crud, plans
+from hub.abuse import make_rate_limiter
+from hub.db import session_scope
+from hub.models import Organization, Trace
+
+pytestmark = pytest.mark.asyncio
+
+
+@pytest_asyncio.fixture
+async def orgs(session_factory):
+    async with session_scope(session_factory) as session:
+        made = {}
+        for name in ("operator", "customer-a", "customer-b"):
+            o = Organization(name=name)
+            session.add(o)
+            await session.flush()
+            made[name] = o.id
+        return made
+
+
+async def _contribute(session_factory, config, org_id, title, context, solution, tags=None):
+    rate_limiter = make_rate_limiter(config)
+    async with session_scope(session_factory) as session:
+        return await crud.contribute_trace(
+            session,
+            org_id,
+            config,
+            rate_limiter,
+            title=title,
+            context_text=context,
+            solution_text=solution,
+            tags=tags or [],
+            agent_type="code",
+            actor="test",
+        )
+
+
+async def _seed(
+    session_factory,
+    operator_org_id,
+    title,
+    context,
+    solution,
+    tags=None,
+    agent_type="code",
+):
+    tags = tags or []
+    async with session_scope(session_factory) as session:
+        trace = Trace(
+            org_id=operator_org_id,
+            title=title,
+            context_text=context,
+            solution_text=solution,
+            tags=tags,
+            agent_type=agent_type,
+            shared_with_commons=True,
+            shared_at=datetime.now(timezone.utc),
+            shared_rationale="test fixture: operator-curated substrate knowledge",
+            commons_signature=commons.signature_for(title, context, tags),
+            commons_source="seed",
+        )
+        session.add(trace)
+        await session.flush()
+        return trace.id
+
+
+def _sign(title, context, tags=None):
+    return commons.signature_for(title, context, tags or [])
+
+
+def _failure(label, title, context, tags=None):
+    return {"label": label, "signature": _sign(title, context, tags)}
+
+
+@pytest.mark.filterwarnings("ignore::pytest.PytestWarning")
+class TestSignatureCompatibility:
+    def test_hub_and_client_produce_identical_signatures(self):
+        from unimem import overlap
+
+        text = commons.matchable_text("Stripe webhook", "duplicate delivery", ["stripe"])
+        assert commons.signature_for("Stripe webhook", "duplicate delivery", ["stripe"]) == overlap.minhash(
+            text, overlap.DEFAULT_NUM_PERM
+        )
+
+    def test_identical_text_matches_itself_perfectly(self):
+        sig = _sign("Stripe webhook retries", "duplicate delivery on 500", ["stripe"])
+        assert commons.estimate(sig, sig) == pytest.approx(1.0)
+
+    def test_unrelated_text_does_not_match(self):
+        a = _sign("Stripe webhook retries", "duplicate delivery on 500", ["stripe"])
+        b = _sign("CUDA kernel launch", "grid dimensions exceeded device limit", ["cuda"])
+        assert commons.estimate(a, b) < commons.DEFAULT_COMMONS_THRESHOLD
+
+
+class TestCommonsDoesNotLeak:
+    async def test_an_ordinary_customer_trace_never_appears(self, session_factory, config, orgs):
+        await _contribute(
+            session_factory,
+            config,
+            orgs["customer-a"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500",
+            "SECRET-SOLUTION",
+        )
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(
+                session,
+                orgs["customer-b"],
+                [_failure("f1", "Stripe webhook retries", "duplicate delivery on 500")],
+            )
+        assert report["n_commons_traces"] == 0
+        assert report["n_covered"] == 0
+        assert report["matches"] == []
+
+    async def test_a_quarantined_seed_entry_is_excluded(self, session_factory, orgs):
+        tid = await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500",
+            "use an idempotency key",
+        )
+        async with session_scope(session_factory) as session:
+            row = await session.get(Trace, tid)
+            row.quarantined = True
+
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                [_failure("f1", "Stripe webhook retries", "duplicate delivery on 500")],
+            )
+        assert report["n_commons_traces"] == 0
+        assert report["n_covered"] == 0
+
+    async def test_a_shared_row_that_is_not_seed_sourced_is_still_invisible(self, session_factory, orgs):
+        async with session_scope(session_factory) as session:
+            rogue = Trace(
+                org_id=orgs["customer-a"],
+                title="Customer A's proprietary escalation policy",
+                context_text="internal pricing logic",
+                solution_text="internal solution",
+                tags=[],
+                agent_type="code",
+                shared_with_commons=True,
+                commons_signature=commons.signature_for(
+                    "Customer A's proprietary escalation policy", "internal pricing logic", []
+                ),
+                commons_source="org",
+            )
+            session.add(rogue)
+            await session.flush()
+
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(
+                session,
+                orgs["customer-b"],
+                [_failure("f1", "Customer A's proprietary escalation policy", "internal pricing logic")],
+            )
+        assert report["n_commons_traces"] == 0
+        assert report["n_covered"] == 0
+
+        async with session_scope(session_factory) as session:
+            search_result = await crud.commons_search(
+                session,
+                orgs["customer-b"],
+                _sign("Customer A's proprietary escalation policy", "internal pricing logic"),
+            )
+        assert search_result["n_candidates"] == 0
+
+
+class TestCoverageNumber:
+    async def test_matching_failure_is_covered_and_returns_the_solution(self, session_factory, orgs):
+        await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500 response",
+            "Use an idempotency key on the handler",
+            tags=["stripe", "webhooks"],
+        )
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                [
+                    _failure(
+                        "our-f1", "Stripe webhook retries", "duplicate delivery on 500 response", ["stripe", "webhooks"]
+                    )
+                ],
+            )
+
+        assert report["n_covered"] == 1
+        assert report["covered_fraction"] == pytest.approx(1.0)
+        match = report["matches"][0]
+        assert match["failure_label"] == "our-f1"
+        assert match["similarity"] >= commons.DEFAULT_COMMONS_THRESHOLD
+        assert "idempotency key" in match["trace"]["solution_text"]
+
+    async def test_unrelated_failure_is_not_covered(self, session_factory, orgs):
+        await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500",
+            "idempotency key",
+        )
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                [_failure("f1", "CUDA kernel launch failure", "grid dimensions exceeded the device limit", ["cuda"])],
+            )
+        assert report["n_covered"] == 0
+        assert report["covered_fraction"] == pytest.approx(0.0)
+
+    async def test_coverage_fraction_is_the_ratio_covered(self, session_factory, orgs):
+        await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500",
+            "idempotency key",
+        )
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                [
+                    _failure("hit", "Stripe webhook retries", "duplicate delivery on 500"),
+                    _failure("miss1", "CUDA kernel launch", "grid dimensions exceeded"),
+                    _failure("miss2", "DNS resolution flake", "intermittent NXDOMAIN in CI"),
+                ],
+            )
+        assert report["n_failures"] == 3
+        assert report["n_covered"] == 1
+        assert report["covered_fraction"] == pytest.approx(1 / 3)
+
+    async def test_aggregates_across_multiple_entries(self, session_factory, orgs):
+        await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500",
+            "idempotency key",
+        )
+        await _seed(
+            session_factory,
+            orgs["operator"],
+            "CUDA kernel launch failure",
+            "grid dimensions exceeded the device limit",
+            "clamp the grid",
+        )
+        probe = [
+            _failure("f1", "Stripe webhook retries", "duplicate delivery on 500"),
+            _failure("f2", "CUDA kernel launch failure", "grid dimensions exceeded the device limit"),
+        ]
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(session, orgs["customer-a"], probe)
+
+        assert report["n_commons_traces"] == 2
+        assert report["n_covered"] == 2
+        assert report["covered_fraction"] == pytest.approx(1.0)
+
+    async def test_include_matches_false_returns_the_number_without_content(self, session_factory, orgs):
+        await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500",
+            "idempotency key",
+        )
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                [_failure("f1", "Stripe webhook retries", "duplicate delivery on 500")],
+                include_matches=False,
+            )
+        assert report["n_covered"] == 1
+        assert report["matches"] == []
+
+    async def test_empty_knowledge_base_says_so_rather_than_reporting_zero_percent(self, session_factory, orgs):
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                [_failure("f1", "anything", "at all")],
+            )
+        assert report["n_covered"] == 0
+        assert "no entries yet" in report["note"].lower()
+
+
+class TestScanDoesNotBlockTheEventLoop:
+    async def test_best_matches_runs_off_the_event_loop_thread(self, session_factory, orgs, monkeypatch):
+        await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500 response",
+            "Use an idempotency key on the handler",
+        )
+
+        import threading
+
+        main_thread = threading.current_thread()
+        seen_threads = []
+        real_best_matches = commons.best_matches
+
+        def _tracking_best_matches(*args, **kwargs):
+            seen_threads.append(threading.current_thread())
+            return real_best_matches(*args, **kwargs)
+
+        monkeypatch.setattr(crud.commons, "best_matches", _tracking_best_matches)
+
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                [_failure("f1", "Stripe webhook retries", "duplicate delivery on 500 response")],
+            )
+        assert report["n_covered"] == 1
+        assert len(seen_threads) == 1
+        assert seen_threads[0] is not main_thread
+
+
+class TestCommonsCrossOrgProjection:
+    async def test_private_fields_are_excluded_from_a_commons_match(self, session_factory, orgs):
+        tid = await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500",
+            "Use an idempotency key",
+            tags=["stripe"],
+        )
+        async with session_scope(session_factory) as session:
+            row = await session.get(Trace, tid)
+            row.contributor = "alice@example.com"
+            row.extensions = {"internal_project_id": "proj-42", "cost_usd": 1337}
+            row.outcome = {"resolved": True, "notes": "internal escalation notes"}
+            row.watch_condition = "if error_rate > 5%"
+            row.review_after = "2027-01-01"
+
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                [_failure("f1", "Stripe webhook retries", "duplicate delivery on 500", ["stripe"])],
+            )
+
+        assert report["n_covered"] == 1
+        match_trace = report["matches"][0]["trace"]
+        for private_field in (
+            "contributor",
+            "extensions",
+            "outcome",
+            "watch_condition",
+            "review_after",
+            "retrievals",
+            "depth",
+            "supersedes_trace_id",
+            "votes",
+            "related",
+            "quarantined",
+            "quarantine_reason",
+            "shared_with_commons",
+        ):
+            assert private_field not in match_trace, f"{private_field!r} leaked to a caller"
+        assert match_trace["title"] == "Stripe webhook retries"
+        assert match_trace["solution_text"] == "Use an idempotency key"
+        assert match_trace["tags"] == ["stripe"]
+        assert "trust" in match_trace
+        assert "created_at" in match_trace
+
+
+@pytest.mark.filterwarnings("ignore::pytest.PytestWarning")
+class TestMatcherPaths:
+    def _random_sigs(self, n, seed):
+        import random
+
+        rnd = random.Random(seed)
+        return [[rnd.randrange(0, 1 << 61) for _ in range(commons.COMMONS_NUM_PERM)] for _ in range(n)]
+
+    def _pure_python(self, submitted, corpus):
+        out = []
+        for _label, sig in submitted:
+            best_idx, best_sim = -1, 0.0
+            for i, cand in enumerate(corpus):
+                sim = commons.estimate(sig, cand)
+                if sim > best_sim:
+                    best_idx, best_sim = i, sim
+            out.append((best_idx, best_sim))
+        return out
+
+    def test_both_paths_agree_on_random_signatures(self):
+        corpus = self._random_sigs(40, seed=1)
+        submitted = [(f"f{i}", s) for i, s in enumerate(self._random_sigs(5, seed=2))]
+        assert commons.best_matches(submitted, corpus) == self._pure_python(submitted, corpus)
+
+    def test_both_paths_agree_when_a_real_match_exists(self):
+        corpus = self._random_sigs(30, seed=3)
+        planted = corpus[7][:]
+        submitted = [("hit", planted)]
+        fast = commons.best_matches(submitted, corpus)
+        assert fast == self._pure_python(submitted, corpus)
+        assert fast[0][0] == 7
+        assert fast[0][1] == pytest.approx(1.0)
+
+    def test_empty_corpus_is_handled_by_both_paths(self):
+        submitted = [("f", self._random_sigs(1, seed=4)[0])]
+        assert commons.best_matches(submitted, []) == [(-1, 0.0)]
+
+
+class TestBoundedCorpusScan:
+    async def test_a_truncated_scan_is_reported_as_a_lower_bound(self, session_factory, orgs, monkeypatch):
+        monkeypatch.setattr(commons, "max_corpus_scan", lambda: 1)
+        for i in range(3):
+            await _seed(session_factory, orgs["operator"], f"Shared substrate {i}", f"context {i}", "fix")
+
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                [_failure("f", "Shared substrate 0", "context 0")],
+            )
+
+        assert report["corpus_truncated"] is True
+        assert report["n_commons_traces"] == 1
+        assert report["n_commons_traces_total"] == 3
+        assert "lower bound" in report["note"].lower()
+
+    async def test_an_untruncated_scan_is_not_flagged(self, session_factory, orgs):
+        await _seed(session_factory, orgs["operator"], "Shared", "ctx", "fix")
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                [_failure("f", "Shared", "ctx")],
+            )
+        assert report["corpus_truncated"] is False
+        assert report["n_commons_traces"] == report["n_commons_traces_total"] == 1
+
+
+class TestAgentTypePrefilter:
+    async def test_narrowing_by_agent_type_excludes_other_fleets(self, session_factory, orgs):
+        await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500",
+            "idempotency key",
+        )
+        probe = [_failure("f", "Stripe webhook retries", "duplicate delivery on 500")]
+
+        async with session_scope(session_factory) as session:
+            matching = await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                probe,
+                agent_type="code",
+            )
+        assert matching["n_covered"] == 1
+
+        async with session_scope(session_factory) as session:
+            other = await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                probe,
+                agent_type="support",
+            )
+        assert other["n_commons_traces"] == 0
+        assert other["n_covered"] == 0
+
+
+class TestKbStats:
+    @pytest_asyncio.fixture(autouse=True)
+    async def _established_queriers(self, orgs, establish_orgs):
+        await establish_orgs(orgs["customer-a"], orgs["customer-b"])
+
+    async def test_empty_knowledge_base_reports_cleanly(self, session_factory, orgs, capsys):
+        from hub import manage
+
+        await manage.kb_stats(session_factory=session_factory)
+        assert "no entries yet" in capsys.readouterr().out.lower()
+
+    async def test_reports_entry_count_and_total_hits(self, session_factory, orgs, capsys):
+        from hub import manage
+
+        tid = await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500",
+            "idempotency key",
+        )
+        async with session_scope(session_factory) as session:
+            await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                [_failure("f", "Stripe webhook retries", "duplicate delivery on 500")],
+            )
+        async with session_scope(session_factory) as session:
+            assert (await session.get(Trace, tid)).commons_hits == 1
+
+        await manage.kb_stats(session_factory=session_factory)
+        out = capsys.readouterr().out
+        assert "knowledge base entries:  1" in out
+        assert "total hits delivered:    1" in out
+
+    async def test_says_so_when_nothing_has_matched_yet(self, session_factory, orgs, capsys):
+        from hub import manage
+
+        await _seed(session_factory, orgs["operator"], "t", "c", "s")
+        await manage.kb_stats(session_factory=session_factory)
+        assert "has covered anyone's failure yet" in capsys.readouterr().out
+
+    async def test_counts_distinct_querying_orgs(self, session_factory, orgs, capsys):
+        from hub import manage
+
+        await _seed(session_factory, orgs["operator"], "Stripe webhook retries", "ctx", "fix")
+        probe = [_failure("f", "Stripe webhook retries", "ctx")]
+        for org in ("customer-a", "customer-b", "customer-a"):
+            async with session_scope(session_factory) as session:
+                await crud.commons_overlap(session, orgs[org], probe)
+
+        await manage.kb_stats(session_factory=session_factory)
+        assert "queried by:              2 of 3 org(s)" in capsys.readouterr().out
+
+    async def test_an_empty_submission_does_not_count_as_a_query(self, session_factory, orgs, capsys):
+        from hub import manage
+
+        await _seed(session_factory, orgs["operator"], "t", "c", "s")
+        async with session_scope(session_factory) as session:
+            await crud.commons_overlap(session, orgs["customer-a"], [])
+
+        await manage.kb_stats(session_factory=session_factory)
+        assert "queried by:              0 of 3 org(s)" in capsys.readouterr().out
+
+    async def test_flags_a_corpus_that_mostly_never_matches(self, session_factory, orgs, capsys):
+        from hub import manage
+
+        await _seed(session_factory, orgs["operator"], "Matched entry", "ctx", "fix")
+        for i in range(3):
+            await _seed(session_factory, orgs["operator"], f"Dead entry {i}", f"ctx {i}", "fix")
+        async with session_scope(session_factory) as session:
+            await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                [_failure("f", "Matched entry", "ctx")],
+            )
+
+        await manage.kb_stats(session_factory=session_factory)
+        out = capsys.readouterr().out
+        assert "never matched anything:  3 of 4" in out
+        assert "never matched a" in out.lower()
+
+
+class TestKbStatsSubmissionFunnel:
+    async def test_no_submissions_prints_no_funnel_section(self, session_factory, orgs, capsys):
+        from hub import manage
+
+        await manage.kb_stats(session_factory=session_factory)
+        assert "community submissions" not in capsys.readouterr().out.lower()
+
+    async def test_reports_pending_approved_rejected_counts(self, session_factory, config, orgs, capsys):
+        from hub import manage
+
+        rate_limiter = make_rate_limiter(config)
+        async with session_scope(session_factory) as session:
+            pending = await crud.submit_kb_entry(
+                session,
+                orgs["customer-a"],
+                config,
+                rate_limiter,
+                title="p",
+                context_text="c",
+                solution_text="s",
+                rationale="r",
+                actor="test",
+            )
+            approved = await crud.submit_kb_entry(
+                session,
+                orgs["customer-a"],
+                config,
+                rate_limiter,
+                title="a",
+                context_text="c",
+                solution_text="s",
+                rationale="r",
+                actor="test",
+                idempotency_key="approved-one",
+            )
+            rejected = await crud.submit_kb_entry(
+                session,
+                orgs["customer-b"],
+                config,
+                rate_limiter,
+                title="r",
+                context_text="c",
+                solution_text="s",
+                rationale="r",
+                actor="test",
+                idempotency_key="rejected-one",
+            )
+        async with session_scope(session_factory) as session:
+            await crud.review_kb_submission(session, approved["id"], "approve", orgs["operator"], reviewer="op")
+            await crud.review_kb_submission(session, rejected["id"], "reject", orgs["operator"], reviewer="op")
+
+        await manage.kb_stats(session_factory=session_factory)
+        out = capsys.readouterr().out
+        assert "pending review:  1" in out
+        assert "approved:        1" in out
+        assert "rejected:        1" in out
+        assert "submitting orgs: 2" in out
+        assert pending["status"] == "pending"
+
+
+class TestValueLedger:
+    @pytest_asyncio.fixture(autouse=True)
+    async def _established_queriers(self, orgs, establish_orgs):
+        await establish_orgs(orgs["customer-a"], orgs["customer-b"])
+
+    async def test_a_covered_failure_increments_the_hit_count(self, session_factory, orgs):
+        tid = await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500",
+            "idempotency key",
+        )
+        async with session_scope(session_factory) as session:
+            row = await session.get(Trace, tid)
+        assert row.commons_hits == 0
+
+        async with session_scope(session_factory) as session:
+            await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                [_failure("f", "Stripe webhook retries", "duplicate delivery on 500")],
+            )
+
+        async with session_scope(session_factory) as session:
+            row = await session.get(Trace, tid)
+        assert row.commons_hits == 1
+
+    async def test_a_miss_credits_nothing(self, session_factory, orgs):
+        tid = await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500",
+            "idempotency key",
+        )
+        async with session_scope(session_factory) as session:
+            await crud.commons_overlap(
+                session,
+                orgs["customer-a"],
+                [_failure("f", "CUDA kernel launch", "grid dimensions exceeded")],
+            )
+        async with session_scope(session_factory) as session:
+            row = await session.get(Trace, tid)
+        assert row.commons_hits == 0
+
+    async def test_hits_accumulate_across_separate_customers(self, session_factory, orgs):
+        tid = await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500",
+            "idempotency key",
+        )
+        probe = [_failure("f", "Stripe webhook retries", "duplicate delivery on 500")]
+        for customer in ("customer-a", "customer-b"):
+            async with session_scope(session_factory) as session:
+                await crud.commons_overlap(session, orgs[customer], probe)
+
+        async with session_scope(session_factory) as session:
+            row = await session.get(Trace, tid)
+        assert row.commons_hits == 2
+
+    async def test_two_failures_in_one_query_hitting_the_same_entry_both_count(self, session_factory, orgs):
+        tid = await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500",
+            "idempotency key",
+        )
+        probe = [
+            _failure("first-occurrence", "Stripe webhook retries", "duplicate delivery on 500"),
+            _failure("second-occurrence", "Stripe webhook retries", "duplicate delivery on 500"),
+        ]
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(session, orgs["customer-a"], probe)
+        assert report["n_covered"] == 2
+
+        async with session_scope(session_factory) as session:
+            row = await session.get(Trace, tid)
+        assert row.commons_hits == 2, "two failures covered in one call must count as two hits, not one"
+
+    async def test_duplicate_signature_farming_is_capped_per_query(self, session_factory, orgs):
+        tid = await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500",
+            "idempotency key",
+        )
+        probe = [
+            _failure(f"occurrence-{i}", "Stripe webhook retries", "duplicate delivery on 500")
+            for i in range(commons.MAX_HITS_PER_TRACE_PER_QUERY + 30)
+        ]
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(session, orgs["customer-a"], probe)
+        assert report["n_covered"] == len(probe)
+
+        async with session_scope(session_factory) as session:
+            row = await session.get(Trace, tid)
+        assert row.commons_hits == commons.MAX_HITS_PER_TRACE_PER_QUERY, (
+            "one query repeating one signature must not credit an entry past the per-query cap"
+        )
+
+    async def test_counting_survives_concurrent_queries(self, session_factory, orgs):
+        import asyncio
+
+        tid = await _seed(
+            session_factory,
+            orgs["operator"],
+            "Stripe webhook retries",
+            "duplicate delivery on 500",
+            "idempotency key",
+        )
+        probe = [_failure("f", "Stripe webhook retries", "duplicate delivery on 500")]
+
+        async def _query():
+            async with session_scope(session_factory) as session:
+                return await crud.commons_overlap(session, orgs["customer-a"], probe)
+
+        await asyncio.gather(*[_query() for _ in range(12)])
+
+        async with session_scope(session_factory) as session:
+            row = await session.get(Trace, tid)
+        assert row.commons_hits == 12, "concurrent queries must not lose hit credit"
+
+
+class TestSubmittedInputIsValidated:
+    async def test_rejects_a_wrong_width_signature(self, session_factory, orgs):
+        with pytest.raises(commons.CommonsInputError):
+            async with session_scope(session_factory) as session:
+                await crud.commons_overlap(
+                    session,
+                    orgs["customer-a"],
+                    [{"label": "f", "signature": [1, 2, 3]}],
+                )
+
+    async def test_rejects_too_many_failures(self, session_factory, orgs):
+        oversized = [
+            {"label": f"f{i}", "signature": [0] * commons.COMMONS_NUM_PERM}
+            for i in range(commons.MAX_SUBMITTED_FAILURES + 1)
+        ]
+        with pytest.raises(commons.CommonsInputError):
+            async with session_scope(session_factory) as session:
+                await crud.commons_overlap(session, orgs["customer-a"], oversized)
+
+    async def test_rejects_non_integer_signature_values(self, session_factory, orgs):
+        with pytest.raises(commons.CommonsInputError):
+            async with session_scope(session_factory) as session:
+                await crud.commons_overlap(
+                    session,
+                    orgs["customer-a"],
+                    [{"label": "f", "signature": ["x"] * commons.COMMONS_NUM_PERM}],
+                )
+
+    async def test_rejects_a_non_list_payload(self, session_factory, orgs):
+        with pytest.raises(commons.CommonsInputError):
+            async with session_scope(session_factory) as session:
+                await crud.commons_overlap(session, orgs["customer-a"], "not a list")
+
+    async def test_empty_submission_is_not_an_error(self, session_factory, orgs):
+        async with session_scope(session_factory) as session:
+            report = await crud.commons_overlap(session, orgs["customer-a"], [])
+        assert report["n_failures"] == 0
+        assert report["covered_fraction"] == 0.0
+
+    async def test_rejects_negative_signature_values(self, session_factory, orgs):
+        with pytest.raises(commons.CommonsInputError):
+            async with session_scope(session_factory) as session:
+                await crud.commons_overlap(
+                    session,
+                    orgs["customer-a"],
+                    [{"label": "f", "signature": [-1] * commons.COMMONS_NUM_PERM}],
+                )
+
+    async def test_rejects_signature_values_above_uint64_max(self, session_factory, orgs):
+        with pytest.raises(commons.CommonsInputError):
+            async with session_scope(session_factory) as session:
+                await crud.commons_overlap(
+                    session,
+                    orgs["customer-a"],
+                    [{"label": "f", "signature": [2**64] * commons.COMMONS_NUM_PERM}],
+                )
+
+    async def test_rejects_non_finite_threshold(self, session_factory, orgs):
+        probe = [_failure("f", "Stripe webhook retries", "duplicate delivery on 500")]
+        with pytest.raises(commons.CommonsInputError):
+            async with session_scope(session_factory) as session:
+                await crud.commons_overlap(session, orgs["customer-a"], probe, threshold=float("nan"))
+
+    async def test_rejects_a_non_numeric_threshold_with_a_clean_error_not_a_crash(self, session_factory, orgs):
+        probe = [_failure("f", "Stripe webhook retries", "duplicate delivery on 500")]
+        with pytest.raises(commons.CommonsInputError):
+            async with session_scope(session_factory) as session:
+                await crud.commons_overlap(session, orgs["customer-a"], probe, threshold=None)
+
+
+class TestCommonsAccessEntitlement:
+    @pytest_asyncio.fixture
+    async def no_commons_org(self, session_factory, monkeypatch):
+        no_commons_plan = plans.Plan(
+            "no-commons-test-plan",
+            max_traces=100,
+            commons_queries_per_month=10,
+            commons_access=False,
+            summary="test",
+        )
+        monkeypatch.setitem(plans.PLANS, no_commons_plan.name, no_commons_plan)
+        async with session_scope(session_factory) as session:
+            o = Organization(name="no-commons-org", plan=no_commons_plan.name)
+            session.add(o)
+            await session.flush()
+            return o.id
+
+    async def test_commons_overlap_refuses_a_plan_without_commons_access(self, session_factory, no_commons_org):
+        probe = [_failure("f", "Stripe webhook retries", "duplicate delivery on 500")]
+        with pytest.raises(plans.EntitlementExceeded, match="commons_access"):
+            async with session_scope(session_factory) as session:
+                await crud.commons_overlap(session, no_commons_org, probe)
+
+    async def test_commons_search_refuses_a_plan_without_commons_access(self, session_factory, no_commons_org):
+        signature = _sign("x", "y")
+        with pytest.raises(plans.EntitlementExceeded, match="commons_access"):
+            async with session_scope(session_factory) as session:
+                await crud.commons_search(session, no_commons_org, signature)

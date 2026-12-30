@@ -1,0 +1,37 @@
+{
+  "name": "@unimem/hub-client",
+  "version": "0.1.0",
+  "description": "TypeScript client for the UniMem Hub's MCP tool surface (audit 6.4: the first non-Python SDK).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/*.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "undici": "^8.14.1"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2",
+    "hono": "^4.13.27"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
