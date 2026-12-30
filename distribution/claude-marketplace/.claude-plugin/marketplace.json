@@ -1,0 +1,12 @@
+{
+  "name": "unimem",
+  "description": "Prove which of your agent's learned memory changes outcomes, and withdraw what hurts.",
+  "owner": { "name": "UniMem" },
+  "plugins": [
+    {
+      "name": "unimem",
+      "source": "./plugins/unimem",
+      "description": "Install UniMem, start a randomized proof on your own agent's memory, and verify the report from raw data."
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+# The sealed local UniMem runtime: CLI, gateway + console, and the MCP server over
+# streamable HTTP, compiled to native `.so` extensions without raw `.py` sources.
+#
+#   docker compose --profile local up        # gateway on :8787, MCP on :8421
+#   docker run --rm -v unimem:/data unimem-local query "release checklist"
+
+FROM cgr.dev/chainguard/python:latest-dev@sha256:c6925a0e006d1af22d2aef250d0dc6720b0d58c183860c2f34ab67c5887e24fb AS builder
+
+USER root
+
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_DEFAULT_TIMEOUT=30 \
+    PIP_RETRIES=3
+
+RUN apk add --no-cache build-base binutils \
+    && python -m venv --without-pip /venv \
+    && mkdir -p /rootfs/data \
+    && chown 65532:65532 /rootfs/data
+
+WORKDIR /build
+ARG UNIMEM_VENDOR_LICENSE_PUBLIC_KEY=""
+ARG UNIMEM_REQUIRE_LICENSE_AUTHORITY=0
+ARG UNIMEM_CYTHON_OPT=1
+ENV UNIMEM_CYTHON_OPT="${UNIMEM_CYTHON_OPT}"
+COPY pyproject.toml README.md LICENSE ./
+COPY hub/requirements-lock.txt ./hub/requirements-lock.txt
+COPY unimem/ ./unimem/
+COPY protocol/ ./protocol/
+COPY scripts/compile_extensions.py ./scripts/compile_extensions.py
+COPY scripts/license_admin.py ./scripts/license_admin.py
+RUN --mount=type=cache,target=/root/.cache/pip \
+    if [ -n "$UNIMEM_VENDOR_LICENSE_PUBLIC_KEY" ]; then \
+        python ./scripts/license_admin.py embed-key --public-key "$UNIMEM_VENDOR_LICENSE_PUBLIC_KEY" --file ./unimem/_vendor_key.py; \
+    fi \
+    && if [ "$UNIMEM_REQUIRE_LICENSE_AUTHORITY" = "1" ]; then \
+        python -c "import re, sys; src=open('./unimem/_vendor_key.py', encoding='utf-8').read(); sys.exit(0 if re.search(r'^VENDOR_LICENSE_PUBLIC_KEY\s*=\s*\"[0-9a-f]{64}\"$', src, re.M) else 'missing pinned VENDOR_LICENSE_PUBLIC_KEY in release build')"; \
+    fi \
+    && pip --python /venv/bin/python install --no-compile ".[serve,security]" -c hub/requirements-lock.txt \
+    && pip --python /venv/bin/python install --target=/compiler-tools "Cython>=3.1,<4.0" "setuptools>=84.2.1" "wheel>=0.46,<1.0" \
+    && pkg_dir=$(/venv/bin/python -c "import sysconfig; print(sysconfig.get_paths()['purelib'] + '/unimem')") \
+    && PYTHONPATH=/compiler-tools /venv/bin/python ./scripts/compile_extensions.py compile \
+        --root "$pkg_dir" \
+        --package-prefix unimem \
+        --strip-sources \
+        --keep-shim __init__.py \
+        --keep-shim __main__.py \
+        --keep-trampoline cli.py \
+        --keep-trampoline warm.py \
+        --keep-trampoline hook_bridge.py \
+    && /venv/bin/python ./scripts/compile_extensions.py check-no-source "$pkg_dir" \
+        --allow-shim __init__.py \
+        --allow-shim __main__.py \
+    && chmod -R u=rwX,go=rX /venv
+
+FROM cgr.dev/chainguard/python:latest@sha256:07604424bf6426df2ad2f71f054ffa896a2a3a5a030a90cbcb6e79d1ae787b86 AS runtime
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PATH="/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/sbin:/bin" \
+    UNIMEM_ROOT=/data
+
+COPY --from=builder /venv /venv
+COPY --from=builder --chown=65532:65532 /rootfs/data /data
+COPY deploy/docker/local_entrypoint.py /usr/bin/unimem-entrypoint.py
+
+USER nonroot
+WORKDIR /data
+VOLUME ["/data"]
+EXPOSE 8787 8421
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+    CMD ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8787/v1/health/live', timeout=2).status == 200 else 1)"]
+
+ENTRYPOINT ["python", "/usr/bin/unimem-entrypoint.py"]
+CMD ["gateway", "--host", "0.0.0.0", "--port", "8787"]

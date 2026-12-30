@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: unimem-hub
+  labels:
+    app: unimem-hub
+spec:
+  type: ClusterIP
+  selector:
+    app: unimem-hub
+    component: server
+  ports:
+    - name: http
+      port: 8420
+      targetPort: http

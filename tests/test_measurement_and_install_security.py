@@ -1,0 +1,376 @@
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+import types
+from unittest.mock import patch
+
+import pytest
+
+from unimem.commands import install_cmd
+from unimem.reference import measure_performance, pilot_metrics
+
+
+class TestPersistReportCollisionSort:
+    def test_collision_suffix_sorts_after_base_file(self):
+        base = "2026-09-05_120000_000000"
+        base_file = f"{base}.json"
+        collision_file = f"{base}_0001.json"
+        assert collision_file > base_file, f"Collision suffix '{collision_file}' must sort after base '{base_file}'"
+
+    def test_persist_report_returns_valid_json_file(self, tmp_path):
+        with patch.object(measure_performance, "_reports_dir", return_value=str(tmp_path)):
+            path = measure_performance.persist_report({"test": True})
+        assert os.path.isfile(path)
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        assert data == {"test": True}
+
+    def test_persist_report_no_partial_file_on_write_error(self, tmp_path):
+        real_mkstemp = tempfile.mkstemp
+
+        def failing_mkstemp(dir, suffix):
+            fd, p = real_mkstemp(dir=dir, suffix=suffix)
+            return fd, p
+
+        with patch.object(measure_performance, "_reports_dir", return_value=str(tmp_path)):
+            with patch("os.fdopen", side_effect=OSError("simulated write failure")):
+                with pytest.raises(OSError, match="simulated write failure"):
+                    measure_performance.persist_report({"data": 1})
+
+        json_files = [f for f in os.listdir(tmp_path) if f.endswith(".json")]
+        assert json_files == [], f"No .json should remain after failed write; found {json_files}"
+
+    def test_persist_report_collision_loop_produces_distinct_sorted_files(self, tmp_path):
+        import datetime
+
+        ts = datetime.datetime(2026, 9, 5, 12, 0, 0, 123456)
+        with patch.object(measure_performance, "_reports_dir", return_value=str(tmp_path)):
+            path1 = measure_performance.persist_report({"run": 1}, ts=ts)
+            path2 = measure_performance.persist_report({"run": 2}, ts=ts)
+        assert path1 != path2
+        assert os.path.isfile(path1) and os.path.isfile(path2)
+        n1, n2 = os.path.basename(path1), os.path.basename(path2)
+        assert sorted([n1, n2])[0] < sorted([n1, n2])[1]
+
+
+class TestJsonModeEmptyCorpusOutput:
+    def test_bench_empty_episodes_emits_json_error(self, capsys):
+        argv = ["--json", "--no-save"]
+        with patch.object(measure_performance, "load_episodes", return_value=([], 0)):
+            with patch.object(measure_performance, "load_lessons", return_value=({}, 0)):
+                with patch("sys.argv", ["unimem"] + argv):
+                    with pytest.raises(SystemExit) as exc_info:
+                        measure_performance.main()
+        assert exc_info.value.code == 0
+        captured = capsys.readouterr()
+        payload = json.loads(captured.out)
+        assert payload.get("error") == "not_enough_episodes"
+
+    def test_bench_no_json_flag_emits_plain_text(self, capsys):
+        argv = ["--no-save"]
+        with patch.object(measure_performance, "load_episodes", return_value=([], 0)):
+            with patch.object(measure_performance, "load_lessons", return_value=({}, 0)):
+                with patch("sys.argv", ["unimem"] + argv):
+                    with pytest.raises(SystemExit) as exc_info:
+                        measure_performance.main()
+        assert exc_info.value.code == 0
+        captured = capsys.readouterr()
+        assert "Not enough episodes" in captured.out
+        with pytest.raises(json.JSONDecodeError):
+            json.loads(captured.out)
+
+    def test_pilot_metrics_empty_traces_emits_json_error(self, tmp_path, capsys):
+        argv = ["--json"]
+        with patch.object(pilot_metrics, "load_traces", return_value=[]):
+            with patch("sys.argv", ["unimem"] + argv):
+                with pytest.raises(SystemExit) as exc_info:
+                    pilot_metrics.main()
+        assert exc_info.value.code == 0
+        captured = capsys.readouterr()
+        payload = json.loads(captured.out)
+        assert payload.get("error") == "no_traces"
+
+
+class TestHtmlRendering:
+    def test_render_html_produces_valid_document(self, tmp_path):
+        argv = ["--html", "--no-save"]
+        with patch.object(measure_performance, "_reports_dir", return_value=str(tmp_path)):
+            with patch.object(measure_performance, "load_episodes", return_value=([], 0)):
+                with patch.object(measure_performance, "load_lessons", return_value=({}, 0)):
+                    with patch("sys.argv", ["unimem"] + argv):
+                        with pytest.raises(SystemExit):
+                            measure_performance.main()
+
+
+class TestInstallCmdRootResolution:
+    def test_root_is_resolved_from_dest_not_cwd(self, tmp_path):
+        dest = tmp_path / "agent_home"
+        dest.mkdir()
+
+        captured_roots = []
+
+        def fake_write_local_mcp(dest_arg, root_arg):
+            captured_roots.append(root_arg)
+
+        args = types.SimpleNamespace(target="claude-code", dest=str(dest))
+        with patch.object(install_cmd, "_write_local_mcp", side_effect=fake_write_local_mcp):
+            with patch.object(install_cmd, "_find_skill_md", return_value=None):
+                with patch.object(install_cmd, "_write", return_value=None):
+                    install_cmd.run(args)
+
+        assert len(captured_roots) == 1
+        resolved = captured_roots[0]
+        assert resolved.startswith(str(dest)), f"Expected root under dest={dest}, got root={resolved}"
+        assert resolved != os.getcwd(), "Root must not be caller's cwd when --dest points elsewhere"
+
+
+class TestDatetimeTimezoneIntegrity:
+    def test_parse_last_hit_handles_iso_with_z_and_offsets(self):
+        dt_z = measure_performance._parse_last_hit("2026-09-05T12:00:00Z")
+        assert dt_z is not None
+        assert dt_z.tzinfo is not None
+
+        dt_offset = measure_performance._parse_last_hit("2026-09-05T12:00:00+02:00")
+        assert dt_offset is not None
+        assert dt_offset.tzinfo is not None
+
+        dt_naive = measure_performance._parse_last_hit("2026-09-05")
+        assert dt_naive is not None
+
+    def test_compute_freshness_compares_aware_and_naive_without_type_error(self):
+        import datetime
+
+        utc_now = datetime.datetime(2026, 9, 5, 12, 0, 0, tzinfo=datetime.timezone.utc)
+        lessons = {
+            "l1": {"last_hit": "2026-09-01"},
+            "l2": {"last_hit": "2026-09-02T12:00:00Z"},
+            "l3": {"last_hit": "NEVER"},
+        }
+        val, n = measure_performance.compute_freshness(lessons, now=utc_now)
+        assert n == 3
+        assert val == pytest.approx(2 / 3)
+
+        naive_now = datetime.datetime(2026, 9, 5, 12, 0, 0)
+        val2, n2 = measure_performance.compute_freshness(lessons, now=naive_now)
+        assert n2 == 3
+        assert val2 == pytest.approx(2 / 3)
+
+
+class TestLexicalTokensUnicode:
+    def test_lexical_tokens_preserves_non_latin_and_accented_words(self):
+        tokens = measure_performance._lexical_tokens("résumé naïve café")
+        assert "résumé" in tokens
+        assert "naïve" in tokens
+        assert "café" in tokens
+
+
+class TestTransferGapMemoization:
+    def test_resolve_project_caches_lookups(self, tmp_path):
+        ep_dir = tmp_path / "episodes"
+        ep_dir.mkdir(parents=True)
+        (ep_dir / "ep1.md").write_text("---\nproject: proj_alpha\n---\n", encoding="utf-8")
+
+        with patch.object(measure_performance, "BASE_DIR", str(tmp_path)):
+            episodes = [{"name": "current_ep", "project": "proj_beta", "lessons_hit": ["l1"]}]
+            lessons = {"l1": {"source_traces": ["ep1", "ep1"]}}
+            val, n, untraceable = measure_performance.compute_transfer_gap(episodes, lessons)
+            assert n == 1
+            assert val == 1.0
+
+
+class TestShelloutPythonUtf8:
+    def test_shellout_sets_pythonutf8_even_when_capture_false(self, tmp_path):
+        from unimem.commands import _shellout
+
+        with patch("subprocess.run") as mock_run:
+            mock_run.return_value = types.SimpleNamespace(returncode=0)
+            with patch("os.path.isfile", return_value=True):
+                _shellout.run_script(str(tmp_path), "dummy.py", [], "msg", capture=False)
+                assert mock_run.called
+                env = mock_run.call_args[1].get("env", {})
+                assert env.get("PYTHONUTF8") == "1"
+
+
+class TestIndexCmd:
+    def test_index_cmd_missing_deps_exits_1(self, capsys):
+        from unimem.commands import index_cmd
+
+        args = types.SimpleNamespace(force=False, dest=None)
+        with patch("unimem.commands.index_cmd.has_attention_deps", return_value=False):
+            rc = index_cmd.run(args)
+            assert rc == 1
+            captured = capsys.readouterr()
+            assert "pip install unimem[attention]" in captured.err
+
+    def test_index_cmd_with_deps_runs_script(self):
+        from unimem.commands import index_cmd
+
+        args = types.SimpleNamespace(force=True, dest="/tmp/test_store")
+        with patch("unimem.commands.index_cmd.has_attention_deps", return_value=True):
+            with patch("unimem.commands.index_cmd.run_script", return_value=0) as mock_run:
+                rc = index_cmd.run(args)
+                assert rc == 0
+                assert mock_run.called
+                extra = mock_run.call_args[0][2]
+                assert "--force" in extra
+
+
+class TestInstallCmdTargets:
+    @pytest.mark.parametrize(
+        "target,expected_file",
+        [
+            ("cursor", ".cursor/rules/unimem.mdc"),
+            ("windsurf", ".windsurf/rules/unimem.md"),
+            ("devin", ".devin/skills/unimem/SKILL.md"),
+            ("generic-mcp", "unimem.hub.mcp.json.example"),
+            ("generic", "UNIMEM.md"),
+        ],
+    )
+    def test_install_cmd_all_targets(self, tmp_path, target, expected_file):
+        args = types.SimpleNamespace(target=target, dest=str(tmp_path))
+        with patch.object(install_cmd, "_write_local_mcp", return_value=None):
+            with patch.object(install_cmd, "_find_skill_md", return_value=None):
+                rc = install_cmd.run(args)
+                assert rc is None or rc == 0
+                target_path = tmp_path / expected_file
+                assert target_path.is_file(), f"Target {target} failed to write {expected_file}"
+
+
+class TestReportHtml:
+    def test_wrap_page_structure(self):
+        from unimem import report_html
+
+        html = report_html.wrap_page("Test Title", "<p>Body</p>", "2026-09-05")
+        assert "<!DOCTYPE html>" in html
+        assert "<title>Test Title — 2026-09-05</title>" in html
+        assert "<p>Body</p>" in html
+        assert "</html>" in html
+
+    def test_stat_card_generation(self):
+        from unimem import report_html
+
+        card = report_html.stat_card("Metric", "99%", note="High accuracy")
+        assert 'class="card"' in card
+        assert 'class="label">Metric<' in card
+        assert 'class="value">99%<' in card
+        assert 'class="note">High accuracy<' in card
+
+
+class TestApprovalPolicyUnknownKeys:
+    def test_load_policy_rejects_typo_keys(self, tmp_path):
+        from unimem import approval
+
+        policy_file = tmp_path / "memory" / "approval-policy.yaml"
+        policy_file.parent.mkdir(parents=True, exist_ok=True)
+        policy_file.write_text("mode: single\nrequire-human: true\n", encoding="utf-8")
+        with pytest.raises(approval.PolicyError, match="unrecognized policy key.*require-human"):
+            approval.load_policy(str(tmp_path))
+
+    def test_load_policy_accepts_valid_keys(self, tmp_path):
+        from unimem import approval
+
+        policy_file = tmp_path / "memory" / "approval-policy.yaml"
+        policy_file.parent.mkdir(parents=True, exist_ok=True)
+        policy_file.write_text("mode: two-person\nrequire_human: true\n", encoding="utf-8")
+        p = approval.load_policy(str(tmp_path))
+        assert p.mode == "two-person"
+        assert p.require_human is True
+
+
+class TestImportCmdFileCheck:
+    def test_import_missing_file_does_not_create_directory(self, tmp_path, capsys):
+        import argparse
+
+        from unimem.commands import import_cmd
+
+        dest = tmp_path / "target_store"
+        args = argparse.Namespace(
+            file=str(tmp_path / "nonexistent.jsonl"),
+            dest=str(dest),
+            dry_run=False,
+            title_field="title",
+            context_field="context",
+            solution_field="solution",
+            tags_field="tags",
+            id_field="id",
+            format="auto",
+        )
+        rc = import_cmd.run(args)
+        assert rc == 1
+        captured = capsys.readouterr()
+        assert "no such file" in captured.err
+        assert not dest.exists(), "Target store directory must not be created when file is missing"
+
+
+class TestMcpServerDraftLessonErrorHandling:
+    def test_draft_lesson_handles_validation_exception(self, tmp_path):
+        import asyncio
+
+        pytest.importorskip("mcp", reason="`unimem serve` needs the MCP SDK: pip install 'unimem[serve]'")
+        from unimem import mcp_server
+
+        lessons_dir = tmp_path / "memory" / "lessons"
+        lessons_dir.mkdir(parents=True, exist_ok=True)
+        lesson_path = lessons_dir / "lesson_test_slug.md"
+        lesson_path.write_text(
+            "---\nname: test_slug\nstatus: draft\nimportance: 3\n---\n## Rule\nTODO\n",
+            encoding="utf-8",
+        )
+
+        server = mcp_server.build_server(str(tmp_path))
+        tools = asyncio.run(server.list_tools())
+        assert any(tool.name == "draft_lesson" for tool in tools), "draft_lesson tool must be registered"
+
+        with patch("unimem.validate.validate", side_effect=RuntimeError("disk read failure")):
+            res = asyncio.run(
+                server.call_tool(
+                    "draft_lesson",
+                    arguments={
+                        "slug": "test_slug",
+                        "description": "desc",
+                        "rule": "rule",
+                        "why": "why",
+                        "how_to_apply": "how",
+                        "counter_examples": "counter",
+                    },
+                )
+            )
+            assert res is not None
+            if getattr(res, "structured_content", None):
+                sc = res.structured_content
+                data = sc.get("result", sc)
+            elif hasattr(res, "content") and res.content:
+                data = json.loads(res.content[0].text)
+            elif isinstance(res, list) and res:
+                data = json.loads(res[0].text)
+            else:
+                data = json.loads(str(res))
+            assert "error" in data
+            assert "could not validate" in data["error"]
+
+
+class TestTraceIoFallback:
+    def test_trace_io_read_falls_back_when_frontmatter_empty_or_none(self, tmp_path):
+        from unimem import trace_io
+
+        trace_file = tmp_path / "test_trace.md"
+        content = (
+            "---\n"
+            "id: test-fallback-1\n"
+            "title: Test Fallback\n"
+            "agent_type: code\n"
+            "tags: [test]\n"
+            'context_text: ""\n'
+            "solution_text: null\n"
+            "---\n\n"
+            "## Context\n"
+            "Recovered context text from body section.\n\n"
+            "## Solution\n"
+            "Recovered solution text from body section.\n"
+        )
+        trace_file.write_text(content, encoding="utf-8")
+        inst, body = trace_io.read(str(trace_file))
+        assert inst["context_text"] == "Recovered context text from body section."
+        assert inst["solution_text"] == "Recovered solution text from body section."

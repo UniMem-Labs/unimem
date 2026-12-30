@@ -1,0 +1,102 @@
+# Embeddings index is regenerated locally by memory/attention/build_index.py
+memory/attention/index.npz
+memory/.cache/
+memory/*.jsonl
+# Private approval authority and durable local admission/revocation state.
+memory/.approval-key*
+memory/.origin-key
+.origin-ed25519-key
+memory/lesson_admissions.db*
+
+# Benchmark HTML / JSON reports (generated, not source)
+memory/benchmark_reports/
+
+# OS / editor cruft
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# Claude Code local session/worktree state (not project source)
+.claude/
+.agents/
+.agentteam/
+scratch/
+benchmarks/data/
+benchmarks/.work/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+.env
+
+# HuggingFace model cache (large, machine-local)
+# ~/.cache/huggingface/ is outside the repo — this entry is a reminder only
+# .cache/
+
+# Pytest / coverage artifacts
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Jupyter (if anyone runs notebooks locally)
+.ipynb_checkpoints/
+
+
+# Machine-local lint caches and generated evaluation outputs
+.ruff_cache/
+/benchmark-results/
+/graphify-out/
+
+# Disposable benchmark output and type-checker cache
+/benchmarks/results/
+.mypy_cache/
+
+# SDK build products
+node_modules/
+sdk/rust/target/
+sdk/jvm/target/
+sdk/generated/
+sdk/python/build/
+sdk/python/dist/
+sdk/python/*.egg-info/
+coverage.xml
+
+# Machine-local migrated fact stores and transient SQLite journals
+facts.sqlite3
+facts.sqlite3-wal
+facts.sqlite3-shm
+facts.sqlite3.migrating*
+
+# Marketplace build products
+/distribution/jetbrains/.gradle/
+/distribution/jetbrains/.intellijPlatform/
+/distribution/jetbrains/build/
+/distribution/vscode/*.vsix
+
+# GitHub Action functional smoke-test store
+.action-smoke/
+
+# Local ROS 2 interface build outputs.
+/ros2/build/
+/ros2/install/
+/ros2/log/
+
+# Native effect prover build products; lockfiles remain tracked.
+/zk/target/
+/zk/methods/guest/target/
+
+# local deployment-verification scratch (contains live throwaway credentials)
+.audit4/
