@@ -102,24 +102,7 @@ Read the 30-second licensing and defensibility boundary in [docs/editions.md](do
 
 ---
 
-## How it works
-
-```mermaid
-flowchart LR
-    Agent["Agent / Coding Tool / Support Queue"] -->|"MCP · HTTP · Python"| Recall
-    subgraph UNIMEM["UniMem"]
-        Recall["Hybrid Retrieval<br/>BM25 + dense + temporal graph"] --> Holdout["Randomized Holdout<br/>per memory, per task"]
-        Holdout --> Deliver["Delivered context"]
-        Outcomes["Live Outcomes<br/>CI · Zendesk · Intercom · GitHub"] --> Evidence["Causal Audit<br/>integrity checks · CI · e-values"]
-        Evidence --> Withdraw["Auto-withdraw harmful rules<br/>+ signed audit receipt"]
-        Evidence --> Gate["Adaptive Allocation<br/>per-context Thompson gate"]
-        Gate -->|"hash-chained schedule"| Holdout
-    end
-    Deliver --> Agent
-    Agent -->|"outcome / webhook"| Outcomes
-```
-
-### Core capabilities
+## Core capabilities
 
 - **Memory model:** Reusable lessons (admission-reviewed and revocable), bitemporal facts (`as_of` / `known_at`), typed knowledge graph with code-structure support (Python/TypeScript), per-space conversations, editable core-memory blocks, procedural workflows, knowledge pages, and forgetting/erasure.
 - **Retrieval:** Hybrid lexical (BM25) + optional local CPU dense embeddings (`pip install -e '.[fastembed]'` using pinned quantized ONNX `bge-small-en-v1.5` / `bge-base-en-v1.5`), rerankers (local cross-encoders or hosted Cohere/Voyage/Jina), and multi-hop graph walks with strict scope/time enforcement.
