@@ -11,10 +11,11 @@ from unimem.defense import (
 
 
 def test_apply_redaction_ai_keys():
+    google_api_key = "AIza" + "SyD12345678901234567890123456789012"
     text = (
         "Here is Anthropic sk-ant-api03-abcdefghijklmnopqrstuvwxyz1234 and "
         "OpenAI sk-abcdefghijklmnopqrstuvwxyz12345678 and "
-        "Google AIzaSyD12345678901234567890123456789012 key."
+        "Google " + google_api_key + " key."
     )
     result = apply_redaction(text)
     assert "anthropic_key" in result.matched_types
@@ -40,7 +41,9 @@ def test_apply_redaction_google_aq_format_key():
 def test_apply_redaction_cloud_and_tokens():
     slack_tok = "-".join(["xoxb", "1234567890", "123456789012", "abcdefghijklmnopqrstuvwx"])
     gh_tok = "ghp_" + ("a" * 36)
-    text = f"AWS AKIAIOSFODNN7EXAMPLE with session ASIAIOSFODNN7EXAMPLE and GitHub {gh_tok} and Slack {slack_tok}."
+    aws_access = "AKIA" + "IOSFODNN7EXAMPLE"
+    aws_session = "ASIA" + "IOSFODNN7EXAMPLE"
+    text = f"AWS {aws_access} with session {aws_session} and GitHub {gh_tok} and Slack {slack_tok}."
     result = apply_redaction(text)
     assert "aws_access_key" in result.matched_types
     assert "aws_session_token" in result.matched_types
