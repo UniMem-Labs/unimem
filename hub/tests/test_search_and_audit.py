@@ -813,8 +813,8 @@ class TestOversizedIdempotencyKeyIsRejectedCleanly:
 
 class TestComplianceAuditAndReadAccess:
     async def test_audit_safe_summary_scrubs_secrets_and_optional_pii(self, monkeypatch):
-        cleaned = audit.safe_summary("test", "bearer secret_token_1234567890abcdef and AKIAIOSFODNN7EXAMPLE")
-        assert "AKIAIOSFODNN7EXAMPLE" not in cleaned
+        cleaned = audit.safe_summary("test", "bearer secret_token_1234567890abcdef and AKIA" + "IOSFODNN7EXAMPLE")
+        assert "AKIA" + "IOSFODNN7EXAMPLE" not in cleaned
         monkeypatch.setenv("UNIMEM_REDACT_PII", "1")
         pii_cleaned = audit.safe_summary("test", "subject alice@example.com SSN 123-45-6789")
         assert "alice@example.com" not in pii_cleaned and "123-45-6789" not in pii_cleaned

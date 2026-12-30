@@ -1279,7 +1279,7 @@ class TestMemoryDefense:
     def test_catalog_redaction(self):
         from unimem import defense
 
-        text = "Anthropic: sk-ant-api03-abcdefghijklmnopqrstuvwxyz1234, AWS: AKIAIOSFODNN7EXAMPLE"
+        text = "Anthropic: sk-ant-api03-" + "abcdefghijklmnopqrstuvwxyz1234, AWS: AKIA" + "IOSFODNN7EXAMPLE"
         res = defense.apply_redaction(text)
         assert "anthropic_key" in res.matched_types
         assert "aws_access_key" in res.matched_types

@@ -12,7 +12,7 @@ import pytest
 
 from unimem import telemetry
 
-SECRET = "AKIAIOSFODNN7EXAMPLE"
+SECRET = "AKIA" + "IOSFODNN7EXAMPLE"
 
 
 @pytest.fixture(autouse=True)

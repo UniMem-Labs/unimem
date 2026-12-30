@@ -13,8 +13,8 @@ from unimem.defense import (
 def test_apply_redaction_ai_keys():
     google_api_key = "AIza" + "SyD12345678901234567890123456789012"
     text = (
-        "Here is Anthropic sk-ant-api03-abcdefghijklmnopqrstuvwxyz1234 and "
-        "OpenAI sk-abcdefghijklmnopqrstuvwxyz12345678 and "
+        "Here is Anthropic sk-ant-api03-" + "abcdefghijklmnopqrstuvwxyz1234 and "
+        "OpenAI sk-" + "abcdefghijklmnopqrstuvwxyz12345678 and "
         "Google " + google_api_key + " key."
     )
     result = apply_redaction(text)

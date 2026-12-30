@@ -26,12 +26,12 @@ def test_t2_ingest_corrupt_jsonl_error_handling(tmp_path: Path):
 def test_t2_ingest_secret_key_redaction():
     raw_text = (
         "Encountered 401 when calling Anthropic using API key "
-        "sk-ant-api03-abcdef1234567890abcdef1234567890 and AWS AKIAIOSFODNN7EXAMPLE"
+        "sk-ant-api03-" + "abcdef1234567890abcdef1234567890 and AWS AKIA" + "IOSFODNN7EXAMPLE"
     )
     redacted, found = memory_guard.redact_secrets(raw_text)
 
     assert "sk-ant-" not in redacted, "Anthropic API key must be scrubbed"
-    assert "AKIAIOSFODNN7EXAMPLE" not in redacted, "AWS key must be scrubbed"
+    assert "AKIA" + "IOSFODNN7EXAMPLE" not in redacted, "AWS key must be scrubbed"
     assert "[REDACTED" in redacted
     assert len(found) >= 2
 

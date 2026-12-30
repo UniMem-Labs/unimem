@@ -239,7 +239,7 @@ def test_suspicion_flags_excessive_urls(small_config):
 
 def test_suspicion_flags_a_high_confidence_secret(small_config):
     reason = suspicion_reason(
-        {"title": "t", "context_text": "AKIAIOSFODNN7EXAMPLE", "solution_text": "s"},
+        {"title": "t", "context_text": "AKIA" + "IOSFODNN7EXAMPLE", "solution_text": "s"},
         small_config,
     )
     assert reason is not None

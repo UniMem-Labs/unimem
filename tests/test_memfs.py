@@ -56,7 +56,7 @@ def test_validate_enforces_configured_size_limit(store):
 def test_validate_reports_each_kind(store):
     _append(store, "facts.jsonl", "not json\n")
     with open(os.path.join(store, "memory", "leak.md"), "w", encoding="utf-8") as fh:
-        fh.write("key AKIAIOSFODNN7EXAMPLE\n")
+        fh.write("key AKIA" + "IOSFODNN7EXAMPLE\n")
     with open(os.path.join(store, "memory", "c.txt"), "w", encoding="utf-8") as fh:
         fh.write("<<<<<<< HEAD\na\n=======\nb\n>>>>>>> x\n")
     report = memfs.validate(store)

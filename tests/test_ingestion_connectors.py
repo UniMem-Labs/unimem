@@ -40,7 +40,7 @@ class TestCodeIngestion:
         src = tmp_path / "secrets_proj"
         src.mkdir()
         (src / "config.py").write_text(
-            'API_KEY = "sk-ant-api03-SECRETSECRETSECRETSECRET1234567890"\n',
+            'API_KEY = "sk-ant-api03-' + 'SECRETSECRETSECRETSECRET1234567890"\n',
             encoding="utf-8",
         )
 

@@ -21,7 +21,7 @@ def test_approve_refuses_a_lesson_carrying_a_secret(tmp_path):
     path = _write_lesson(
         tmp_path,
         "leaky",
-        body="## Rule\nUse the ops key AKIAIOSFODNN7EXAMPLE to check the queue.\n"
+        body="## Rule\nUse the ops key AKIA" + "IOSFODNN7EXAMPLE to check the queue.\n"
         "## Why\nw\n## How to apply\nh\n## Counter-examples\nc\n",
     )
     args = argparse.Namespace(slug="leaky", rationale="", force=False, dest=str(tmp_path))
@@ -49,7 +49,7 @@ def test_force_overrides_the_content_safety_refusal(tmp_path):
     path = _write_lesson(
         tmp_path,
         "documented",
-        body="## Rule\nr\n## Why\nAKIAIOSFODNN7EXAMPLE is the classic AWS test key format.\n"
+        body="## Rule\nr\n## Why\nAKIA" + "IOSFODNN7EXAMPLE is the classic AWS test key format.\n"
         "## How to apply\nh\n## Counter-examples\nc\n",
     )
     args = argparse.Namespace(slug="documented", rationale="", force=True, dest=str(tmp_path))
