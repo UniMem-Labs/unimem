@@ -3906,7 +3906,13 @@ def _warm_models(root: str, delay: float = 2.0) -> None:
 
 def serve(root: str, *, allow_approval: bool = True) -> int:
     """Run the server on stdio until the client disconnects."""
-    import anyio  # optional: only needed to run the stdio transport
+    try:
+        import anyio  # optional: only needed to run the stdio transport
+    except (ModuleNotFoundError, ImportError) as exc:
+        raise LocalStoreError(
+            "`unimem serve` needs the async runtime, which the base install does "
+            "not include. Install it with:  pip install 'unimem[serve]'"
+        ) from exc
 
     mcp = build_server(root, allow_approval=allow_approval)
     if _configuration_getenv(WARM_ENV, "1").strip().lower() not in ("0", "false", "no", "off"):
