@@ -166,10 +166,10 @@ def run_report(args: argparse.Namespace) -> int:
         f"{'signed' if record['signature'] else 'NOT signed (--key-file)'}"
         + ("; SYNTHETIC DEMO DATA" if record["synthetic"] else "")
     )
-    print(
-        f"  check it:  unimem proof verify {out}"
-        + (f" --key-file {args.key_file}" if record["signature"] and args.key_file else (" --key-file KEY" if record["signature"] else ""))
-    )
+    key_hint = ""
+    if record["signature"]:
+        key_hint = f" --key-file {args.key_file}" if args.key_file else " --key-file KEY"
+    print(f"  check it:  unimem proof verify {out}" + key_hint)
     return 0
 
 

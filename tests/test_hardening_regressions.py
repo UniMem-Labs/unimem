@@ -73,7 +73,9 @@ def test_release_publishes_only_from_a_version_tag():
     import yaml
 
     jobs = yaml.safe_load(text)["jobs"]
-    publish = ["if: " + jobs[name]["if"] for name in ("publish-pypi-unimem", "publish-pypi-unimem-client", "publish-npm")]
+    publish = [
+        "if: " + jobs[name]["if"] for name in ("publish-pypi-unimem", "publish-pypi-unimem-client", "publish-npm")
+    ]
     assert len(publish) == 3
     for condition in publish:
         assert condition.startswith("if: startsWith(github.ref, 'refs/tags/v') &&"), condition
