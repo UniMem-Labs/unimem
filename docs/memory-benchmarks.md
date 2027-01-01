@@ -74,6 +74,20 @@ A paired 100-question LoCoMo sample run with `gemma-4-31b-it` improved accuracy 
 
 ---
 
+## What These Numbers Do Not Show
+
+Publishing benchmark tables without their caveats is how vendor benchmarks become marketing. In that spirit:
+
+- **Retrieval accuracy is not outcome evidence — that is this product's founding thesis, and it applies to this document.** The tables above measure whether the right past context arrives, not whether the agent does better work when it does. A system can score perfectly here and still hurt production outcomes (over-confidently injected stale memory is the classic failure). Part 2 exists because Part 1 cannot answer the question that matters.
+- **Context cost roughly quadruples.** Average tokens per turn grow from ~1,447 to ~6,660 on LoCoMo. That is real money and latency on every turn. Whether the trade is worth it depends on your workload's error costs — which is exactly what the randomized measurement exists to answer on your own traffic, rather than trusting a benchmark's implicit economics.
+- **Absolute answer-accuracy numbers are judge-dependent.** The grading judge is a model; different judges shift absolute scores by points even when relative comparisons hold. We publish the independence guardrail (`--strict-independent-judge` refuses reader == judge) and re-run history is disclosed above. Cite the paired deltas, not the absolutes, and prefer your own reproduction.
+- **These are conversational memory benchmarks, not agentic ones.** LoCoMo and LongMemEval test dialogue recall; agents acting in the world — editing code, resolving tickets — face different memory failure modes. No public benchmark measures what you actually run. That gap is not rhetorical cover; it is the reason the product ships its own measurement instead of asking you to trust anyone's table, including this one.
+- **Training-data contamination cannot be ruled out for any public benchmark, ours included.** Both datasets are public and popular. We mitigate with the contamination-resistant causal suites in Part 2 (planted effects, ground truth known because we planted it) — but treat every public retrieval leaderboard number, ours included, as an upper bound.
+- **Latency is one host shape.** The serving numbers are a shared 16-core CPU host with 4 concurrent clients. Your hardware, concurrency, and store size differ; the reproduction harness below measures yours.
+- **We chose and operated these benchmarks.** Vendor-operated measurement has a structural conflict even when run honestly. The mitigation we offer is not trust: every suite reproduces with the commands below, the judging guardrails fail fast rather than silently passing, and the causal machinery ships in the product where it measures what you actually care about — your own agents.
+
+---
+
 ## Part 2: Causal Outcome Verification (Does a Memory Help or Hurt?)
 
 Retrieval scores never tell you whether a retrieved memory **made the agent worse**. UniMem includes three runnable suites focused directly on causal outcomes and poisoning defense:
