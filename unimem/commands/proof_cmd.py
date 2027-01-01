@@ -166,7 +166,10 @@ def run_report(args: argparse.Namespace) -> int:
         f"{'signed' if record['signature'] else 'NOT signed (--key-file)'}"
         + ("; SYNTHETIC DEMO DATA" if record["synthetic"] else "")
     )
-    print(f"  check it:  unimem proof verify {out}" + (" --key-file KEY" if record["signature"] else ""))
+    print(
+        f"  check it:  unimem proof verify {out}"
+        + (f" --key-file {args.key_file}" if record["signature"] and args.key_file else (" --key-file KEY" if record["signature"] else ""))
+    )
     return 0
 
 
@@ -194,7 +197,21 @@ def run_demo(args: argparse.Namespace) -> int:
     kit = _kit(args, root)
     state = proof.start_demo(root, kit, value_per_occasion=args.value_per_occasion, seed=args.seed)
     print(f"[unimem] synthetic {kit.key} proof written to {root} (label {state['label']!r}).")
-    print("  unimem proof status\n  unimem proof report --key-file KEY")
+    print("  unimem proof status")
+    keyfile = next(
+        (
+            os.path.join(paths.memory_dir(root), name)
+            for name in (".origin-ed25519-key", ".origin-key")
+            if os.path.isfile(os.path.join(paths.memory_dir(root), name))
+        ),
+        None,
+    )
+    dest = f" --dest {args.dest}" if args.dest else ""
+    if keyfile:
+        shown = f'"{keyfile}"' if " " in keyfile else keyfile
+        print(f"  unimem proof report --key-file {shown}{dest}")
+    else:
+        print("  unimem proof report --key-file KEY")
     return 0
 
 
