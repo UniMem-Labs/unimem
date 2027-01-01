@@ -195,11 +195,18 @@ SIM_PLAN_MULTIPLE = 6
 
 
 def simulate_fleet(
-    root: str, kit: functions.FunctionKit, *, seed: int = 0, occasions: int | None = None, planted: float | None = None
+    root: str,
+    kit: functions.FunctionKit,
+    *,
+    seed: int = 0,
+    occasions: int | None = None,
+    planted: float | None = None,
+    progress=None,
 ) -> dict:
     """Drive a simulated fleet through the real path of a proof that was just started."""
     import random
 
+    from unimem.frontier_protocol import memoized_paths
     from unimem.measure import CausalMemory
 
     log = holdout_io.holdout_log_path(root)
@@ -218,11 +225,19 @@ def simulate_fleet(
     baseline = state["baseline"]
     occasions = occasions or int(state["planned_occasions"]) * SIM_PLAN_MULTIPLE
     planted = planted if planted is not None else max(0.20, 1.5 * float(state["effect"]))
-    for i in range(occasions):
-        current["slug"] = SIM_MEMORIES[i % len(SIM_MEMORIES)][0]
-        delivered = {item["id"] for item in memory.recall("simulated task", occasion_id=f"SIM-{i:05d}")}
-        p = baseline + (truth[current["slug"]] * planted if current["slug"] in delivered else 0.0)
-        memory.record_outcome(f"SIM-{i:05d}", succeeded=rng.random() < min(max(p, 0.02), 0.98))
+    # Memoize path resolution across the batch: every occasion walks the same journals in the
+    # same fresh store, and re-resolving each path costs dozens of realpath syscalls per
+    # occasion on Windows (the dominant rehearsal cost measured there).
+    with memoized_paths():
+        for i in range(occasions):
+            current["slug"] = SIM_MEMORIES[i % len(SIM_MEMORIES)][0]
+            delivered = {item["id"] for item in memory.recall("simulated task", occasion_id=f"SIM-{i:05d}")}
+            p = baseline + (truth[current["slug"]] * planted if current["slug"] in delivered else 0.0)
+            memory.record_outcome(f"SIM-{i:05d}", succeeded=rng.random() < min(max(p, 0.02), 0.98))
+            if progress is not None and (i + 1) % 500 == 0:
+                progress(i + 1, occasions)
+    if progress is not None:
+        progress(occasions, occasions)
     return {"occasions": occasions, "planted": {slug: truth[slug] * planted for slug in truth}}
 
 

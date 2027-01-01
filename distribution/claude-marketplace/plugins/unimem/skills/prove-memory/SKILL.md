@@ -15,6 +15,9 @@ unimem proof report       # index.html to share, proof.json and assignments.csv
 unimem proof verify <dir> # recompute everything from the raw rows
 ```
 
+The `--simulate` rehearsal drives thousands of synthetic occasions through the real machinery and takes
+several minutes — it prints progress as it goes, so let it finish rather than interrupting it.
+
 Rules that matter: report every outcome under the same occasion id used at recall; never mark safety constraints
 for withholding (use `--protect <prefix>` on the gateway); a COMPROMISED integrity verdict means no effect may be
 quoted. Tell the user a verdict of "not yet decided" means more data is needed, not that the memory does nothing.

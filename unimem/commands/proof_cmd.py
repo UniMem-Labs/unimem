@@ -257,7 +257,13 @@ def run_wizard(args: argparse.Namespace) -> int:
         print("    unimem proof report     # the page and package to share")
         return 0
 
-    sim = proof.simulate_fleet(root, kit, seed=args.seed)
+    print("[unimem] rehearsing the whole path on a simulated fleet — thousands of occasions,")
+    print("  each one randomized, delivered and graded through the real machinery. This takes minutes.")
+
+    def _progress(done: int, total: int) -> None:
+        print(f"  … {done:,}/{total:,} occasions")
+
+    sim = proof.simulate_fleet(root, kit, seed=args.seed, progress=_progress)
     out = f"proof-{_slug(state['label'])}"
     record = proof.build(root, out)
     checks = proof.verify(out)
