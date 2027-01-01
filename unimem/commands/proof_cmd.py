@@ -289,4 +289,10 @@ def run_wizard(args: argparse.Namespace) -> int:
             "  another --seed, or pass the kit a larger fleet. A memory a real proof cannot yet judge"
             "  reads UNDERPOWERED — more data, not an absence of effect."
         )
+    print(
+        "\n  Those effects were planted; the machinery measured them. The same path judges real memory:\n"
+        "    unimem proof wizard <function>   # plan a proof on your own store — no --simulate\n"
+        "    unimem gateway                   # agents report real outcomes under each occasion id\n"
+        "  Verdicts need real volume: the same workflow repeating dozens of times a week."
+    )
     return 0 if ok else 1
