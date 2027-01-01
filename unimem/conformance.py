@@ -663,7 +663,7 @@ def check_learning_lifecycle(*, profiles: tuple[str, ...] = ("embedded", "http",
 
                     mcp = build_server(root, allow_approval=False)
                 except ImportError as exc:
-                    raise ValueError("MCP profile requires the installed unimem-ai[mcp] extra") from exc
+                    raise ValueError("MCP profile requires the installed unimem-ai[serve] extra") from exc
 
                 def mcp_call(operation: str, payload: dict) -> dict:
                     with memory_authority.restricted_writer(scope["agent"], "agent"):

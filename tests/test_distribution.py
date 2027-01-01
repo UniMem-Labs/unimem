@@ -159,3 +159,32 @@ def test_no_pip_install_copy_references_the_squatted_bare_name():
         for match in re.finditer(r"pip\s+(?:-\w+\s+)*install(?:\s+--?\w[\w=-]*)*\s+[\"'`]?unimem\[", text):
             violations.append(f"{path.relative_to(repo)}: bare-name extras {match.group(0)!r}")
     assert not violations, "bare `unimem` PyPI references (squatted name — use unimem-ai):\n" + "\n".join(violations)
+
+
+def test_every_extra_referenced_in_copy_is_declared():
+    # Install instructions that name a nonexistent extra burn evaluators with pip's
+    # "extra not found" warning at exactly the moment they are forming trust.
+    with open(os.path.join(os.path.dirname(ROOT), "pyproject.toml"), encoding="utf-8") as fh:
+        pyproject = fh.read()
+    section = pyproject[pyproject.find("[project.optional-dependencies]"):]
+    end = section.find("\n[", 1)
+    if end != -1:
+        section = section[:end]
+    declared = set(re.findall(r"^([a-z0-9-]+)\s*=", section, re.M))
+    assert declared, "no optional-dependencies parsed — the test itself is broken"
+    repo = Path(__file__).resolve().parent.parent
+    skip_dirs = {".git", "node_modules", "__pycache__", ".venv", "dist", "build"}
+    referenced = {}
+    for path in repo.rglob("*"):
+        if not path.is_file() or any(part in skip_dirs for part in path.parts):
+            continue
+        if path.stat().st_size > 500_000 or path.suffix.lower() in {".png", ".jpg", ".whl", ".zip", ".gz"}:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        for match in re.finditer(r"unimem-ai\[([a-z0-9-]+)\]", text):
+            referenced.setdefault(match.group(1), str(path.relative_to(repo)))
+    undeclared = {extra: where for extra, where in referenced.items() if extra not in declared}
+    assert not undeclared, "extras referenced but not declared in pyproject: " + repr(undeclared)
