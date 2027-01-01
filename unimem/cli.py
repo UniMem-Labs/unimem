@@ -303,10 +303,12 @@ def _configured_call(args):
 
 def main(argv: list[str] | None = None) -> int:
     for _stream in (sys.stdout, sys.stderr):
-        try:
-            _stream.reconfigure(encoding="utf-8", errors="replace")
-        except (AttributeError, ValueError, OSError):
-            pass
+        _reconfigure = getattr(_stream, "reconfigure", None)
+        if callable(_reconfigure):
+            try:
+                _reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                pass
     if _MISSING_DEPENDENCY is not None:
         print(
             f"[unimem] error: missing required dependency {_MISSING_DEPENDENCY.name!r} -- "

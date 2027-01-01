@@ -648,7 +648,10 @@ class TestResolveContradiction:
     def test_older_replacement_refused(self, store):
         from unimem import hierarchical
 
-        future, _ = hierarchical.add_fact(store, "Future policy", valid_from="2027-01-01")
+        import datetime as _dt
+
+        future_date = (_dt.date.today() + _dt.timedelta(days=365)).isoformat()
+        future, _ = hierarchical.add_fact(store, "Future policy", valid_from=future_date)
         with pytest.raises(ValueError, match="predates"):
             hierarchical.resolve_contradiction(store, future.id, "Current policy")
 
