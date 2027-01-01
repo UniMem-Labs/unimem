@@ -69,23 +69,26 @@ _HUB_TOOLS = [
 
 _GENERIC_POINTER_SKILL = """---
 name: unimem
-description: "Pointer skill — no reference pipeline (SKILL.md) was found on disk. \
-Read protocol/PROTOCOL.md for the UniMem Protocol spec and implement \
-Capture → Structure → Extract → Validate → Store → Inject → Measure for this agent."
+description: "Memory discipline for agents — retrieve relevant lessons before substantive tasks, honour randomized withholds exactly, and capture outcomes after. Use when starting or finishing any non-trivial task, or when the user mentions memory, lessons, or UniMem."
 ---
 
-# unimem (generic pointer)
+# unimem — memory discipline
 
-No `SKILL.md` (the code-review reference profile) was found next to this
-install. This agent should instead:
+This store is governed memory: nothing enters it unreviewed, and everything in
+it is measured. The discipline has three parts — retrieve before acting,
+capture after acting, and never break the randomization that makes the
+measurement mean anything.
 
-1. Read `protocol/PROTOCOL.md` for the object model (`Trace`, `Lesson`) and
-   pipeline stages.
+1. The object model and pipeline stages (`Trace`, `Lesson`;
+   Capture → Structure → Extract → Validate → Store → Inject → Measure)
+   are specified in `protocol/PROTOCOL.md`.
 2. Before acting: query `memory/lessons/` (or the Hub via `search_traces`)
    for lessons whose `applies_when` matches the current task.
 3. After acting: capture what happened as a `Trace` (`unimem capture`
    or `contribute_trace` on the Hub), and periodically distill repeated
-   patterns into `Lesson`s (`unimem lesson new`).
+   patterns into `Lesson`s (`unimem lesson new`). Lessons arrive in review;
+   a person approves them before they shape behaviour — propose, never
+   self-promote.
 
 ## Measuring whether any of this helps
 
