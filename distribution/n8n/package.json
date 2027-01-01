@@ -61,9 +61,5 @@
   "peerDependencies": {
     "@n8n/ai-node-sdk": "*",
     "n8n-workflow": "*"
-  },
-  "overrides": {
-    "glob": "^11.1.0",
-    "domutils": "^4.1.0"
   }
 }
