@@ -44,5 +44,5 @@ def run(args: argparse.Namespace) -> int:
         "memory/attention/build_index.py",
         extra,
         "The reference attention scripts ship inside the package, so this means a "
-        "damaged install -- try `pip install --force-reinstall unimem`.",
+        "damaged install -- try `pip install --force-reinstall unimem-ai`.",
     )

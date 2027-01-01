@@ -1185,7 +1185,7 @@ def _run(args: argparse.Namespace) -> int:
 
     missing_hint = (
         "The reference attention scripts ship inside the package, so this means a "
-        "damaged install -- try `pip install --force-reinstall unimem`. "
+        "damaged install -- try `pip install --force-reinstall unimem-ai`. "
         "Falling back: `unimem query --lexical`, or `unimem lesson list` for a full view."
     )
 

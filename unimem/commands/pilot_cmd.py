@@ -207,7 +207,7 @@ def _load_pilot_metrics(root: str, agent_type: str | None) -> dict | None:
         "benchmark/pilot_metrics.py",
         extra,
         "pilot_metrics.py ships inside the unimem package, so this usually "
-        "means a damaged install -- try `pip install --force-reinstall unimem`.",
+        "means a damaged install -- try `pip install --force-reinstall unimem-ai`.",
         capture=True,
     )
     if rc != 0:

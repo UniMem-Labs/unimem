@@ -111,7 +111,7 @@ TROUBLESHOOTING: dict[str, tuple[str, str]] = {
     ),
     "reference attention/query.py": (
         "The semantic query script ships inside the package.",
-        "`python3 -m pip install --force-reinstall unimem`.",
+        "`python3 -m pip install --force-reinstall unimem-ai`.",
     ),
     "warm query worker": (
         "Without it every semantic query loads the embedding model again (seconds, not milliseconds).",
@@ -120,11 +120,11 @@ TROUBLESHOOTING: dict[str, tuple[str, str]] = {
     ),
     "benchmark script found": (
         "`unimem bench` runs a script that ships inside the package.",
-        "`python3 -m pip install --force-reinstall unimem`.",
+        "`python3 -m pip install --force-reinstall unimem-ai`.",
     ),
     "pilot metrics script found": (
         "`unimem pilot` runs a script that ships inside the package.",
-        "`python3 -m pip install --force-reinstall unimem`.",
+        "`python3 -m pip install --force-reinstall unimem-ai`.",
     ),
     "protocol/ spec": (
         "The spec is in a repository checkout; an installed client carries the schemas instead.",
@@ -609,7 +609,7 @@ def run(args: argparse.Namespace) -> int:
         _check(
             "reference attention/query.py",
             False,
-            "missing from the installed package - try `pip install --force-reinstall unimem`",
+            "missing from the installed package - try `pip install --force-reinstall unimem-ai`",
         )
 
     bench_script = find_reference_script(root, "benchmark/measure_performance.py")
@@ -619,7 +619,7 @@ def run(args: argparse.Namespace) -> int:
         _check(
             "benchmark script found",
             False,
-            "missing from the installed package - try `pip install --force-reinstall unimem`",
+            "missing from the installed package - try `pip install --force-reinstall unimem-ai`",
         )
 
     pilot_script = find_reference_script(root, "benchmark/pilot_metrics.py")
@@ -629,7 +629,7 @@ def run(args: argparse.Namespace) -> int:
         _check(
             "pilot metrics script found",
             False,
-            "missing from the installed package - try `pip install --force-reinstall unimem`",
+            "missing from the installed package - try `pip install --force-reinstall unimem-ai`",
         )
 
     protocol_dir = os.path.join(root, "protocol")

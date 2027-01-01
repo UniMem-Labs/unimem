@@ -288,7 +288,7 @@ def run(args: argparse.Namespace) -> int:
             "benchmark/pilot_metrics.py",
             extra,
             "pilot_metrics.py ships inside the unimem package, so this usually "
-            "means a damaged install -- try `pip install --force-reinstall unimem`. "
+            "means a damaged install -- try `pip install --force-reinstall unimem-ai`. "
             "It needs nothing beyond PyYAML.",
         )
     extra = []
@@ -331,6 +331,6 @@ def run(args: argparse.Namespace) -> int:
         "benchmark/measure_performance.py",
         extra,
         "measure_performance.py ships inside the unimem package, so this usually "
-        "means a damaged install -- try `pip install --force-reinstall unimem`. "
+        "means a damaged install -- try `pip install --force-reinstall unimem-ai`. "
         "It needs nothing beyond PyYAML.",
     )

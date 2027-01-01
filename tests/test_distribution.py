@@ -132,3 +132,30 @@ def test_the_repository_root_marketplace_installs_the_same_plugin():
     assert entry["source"].startswith("./") and ".." not in entry["source"]
     resolved = os.path.normpath(os.path.join(repo_root, entry["source"]))
     assert resolved == os.path.normpath(PLUGIN)
+
+
+def test_no_pip_install_copy_references_the_squatted_bare_name():
+    # The PyPI name `unimem` belongs to an abandoned third-party placeholder. The product
+    # publishes as `unimem-ai`; every pip-install instruction in the repo must use a
+    # hyphenated distribution name, never the bare squatted one. A bare reference is the
+    # worst copy defect class: it hands evaluators someone else's broken scaffold.
+    repo = Path(__file__).resolve().parent.parent
+    violations = []
+    skip_dirs = {".git", "node_modules", "__pycache__", ".venv", "dist", "build"}
+    skip_exts = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2", ".zip", ".gz", ".whl", ".pdf"}
+    for path in repo.rglob("*"):
+        if not path.is_file() or path.suffix.lower() in skip_exts:
+            continue
+        if path.stat().st_size > 500_000:  # install copy never lives in data-scale files
+            continue
+        if any(part in skip_dirs for part in path.parts):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        for match in re.finditer(r"pip\s+(?:-\w+\s+)*install(?:\s+--?\w[\w=-]*)*\s+[\"'`]?unimem(?![\w-])", text):
+            violations.append(f"{path.relative_to(repo)}: {match.group(0)!r}")
+        for match in re.finditer(r"pip\s+(?:-\w+\s+)*install(?:\s+--?\w[\w=-]*)*\s+[\"'`]?unimem\[", text):
+            violations.append(f"{path.relative_to(repo)}: bare-name extras {match.group(0)!r}")
+    assert not violations, "bare `unimem` PyPI references (squatted name — use unimem-ai):\n" + "\n".join(violations)

@@ -256,7 +256,7 @@ def test_missing_native_runtime_names_the_installable_extra(monkeypatch):
 
     monkeypatch.setattr("unimem.embeddings._OnnxText", missing)
     provider = embeddings.provider("fastembed:BAAI/bge-small-en-v1.5", local_files_only=True)
-    with pytest.raises(embeddings.EmbeddingError, match=r"pip install 'unimem\[fastembed\]'"):
+    with pytest.raises(embeddings.EmbeddingError, match=r"pip install 'unimem-ai\[fastembed\]'"):
         provider.embed(["question"], query=True)
 
 
