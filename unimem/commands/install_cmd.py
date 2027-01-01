@@ -339,6 +339,7 @@ def run(args: argparse.Namespace) -> int:
             _copy(skill_md, out, base_dir=dest)
         else:
             _write(out, _GENERIC_POINTER_SKILL, base_dir=dest)
+        _write_local_mcp(dest, root)
 
     elif args.target == "cursor":
         out = os.path.join(dest, ".cursor", "rules", "unimem.mdc")
