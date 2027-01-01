@@ -121,3 +121,14 @@ def test_fastembed_extra_bounds_onnxruntime_to_interpreters_that_have_wheels():
         assert not markers["1.23.2"].evaluate({"python_version": version}), version
     for version in ("3.10", "3.11", "3.12", "3.13"):
         assert not markers["1.30.0"].evaluate({"python_version": version}), version
+
+
+def test_the_repository_root_marketplace_installs_the_same_plugin():
+    repo_root = os.path.dirname(ROOT)
+    root_market = _json(repo_root, ".claude-plugin", "marketplace.json")
+    assert root_market["name"] == "unimem" and root_market["owner"]["name"]
+    (entry,) = root_market["plugins"]
+    assert entry["name"] == _json(PLUGIN, ".claude-plugin", "plugin.json")["name"]
+    assert entry["source"].startswith("./") and ".." not in entry["source"]
+    resolved = os.path.normpath(os.path.join(repo_root, entry["source"]))
+    assert resolved == os.path.normpath(PLUGIN)

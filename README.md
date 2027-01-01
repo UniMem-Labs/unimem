@@ -97,11 +97,11 @@ Read the 30-second licensing and defensibility boundary in [docs/editions.md](do
 
 - **Local HTTP gateway & console:** `unimem up --dest /path/to/project` (default port `8787`, OpenAPI contract in `openapi/gateway.json`).
 - **MCP server (stdio / SSE / streamable HTTP):** `unimem serve --transport stdio --dest ./mem` (60+ local tools; 34 scope-checked Hub tools).
+- **Claude Code plugin (guided proof):** `/plugin marketplace add UniMem-Labs/unimem`, then `/plugin install unimem@unimem` — wires the MCP memory server and a skill that walks a randomized proof on your own agent's memory, with a rehearsal mode that needs no real traffic.
 - **Coding agents:** `unimem install --target claude-code` (also `cursor`, `windsurf`, `codex`, `copilot`, `gemini`, `devin`, `opencode`, `generic-mcp`).
-- **Automation & agent ecosystems:**
-  - OpenClaw: `openclaw plugins install @unimem/openclaw-memory` ([docs](distribution/openclaw/README.md))
-  - Hermes Agent: `pip install unimem-hermes && hermes memory setup` ([docs](distribution/hermes/README.md))
-  - n8n community node (`n8n-nodes-unimem`, [docs](distribution/n8n/README.md)) and Zapier (`zapier-unimem`, [docs](distribution/zapier/README.md))
+- **Automation & agent ecosystems** (in preparation — integrations are developed in `distribution/`; registry publication follows the core release):
+  - OpenClaw ([docs](distribution/openclaw/README.md)) and Hermes Agent ([docs](distribution/hermes/README.md))
+  - n8n community node ([docs](distribution/n8n/README.md)) and Zapier ([docs](distribution/zapier/README.md))
   - VS Code & JetBrains extensions (`distribution/vscode`, `distribution/jetbrains`) and MCP Registry (`distribution/mcp-registry/server.json`)
 - **Python frameworks:** Native middleware for LangGraph, OpenAI Agents SDK, Pydantic AI, Google ADK, and Microsoft Agent Framework; tool factories for LangChain, CrewAI, LlamaIndex, AutoGen/AG2, and Strands; completion wrappers for OpenAI, Anthropic, and LiteLLM.
 - **SDKs:** Thin Apache-2.0 clients for Python (`sdk/python`), TypeScript (`sdk/typescript`), Go (`sdk/go`), Rust (`sdk/rust`), and JVM (`sdk/jvm`).

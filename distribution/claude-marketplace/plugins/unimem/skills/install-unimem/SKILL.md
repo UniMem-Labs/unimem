@@ -6,7 +6,7 @@ description: Install UniMem and set up a store for this project. Use when the us
 Install and check the CLI, then create a store for the function this agent performs.
 
 ```bash
-python3 -m pip install unimem
+python3 -m pip install "unimem>=1.0,<2"
 unimem doctor
 unimem function list          # support, sales, hr, coding, marketing, robotics, legal, finance, clinical
 unimem init --function <the closest one> --dest .
