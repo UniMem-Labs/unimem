@@ -504,7 +504,7 @@ def create_node(
             from rclpy.node import Node
             from std_msgs.msg import String
         except ImportError:
-            raise RuntimeError("install ROS 2 rclpy/std_msgs and unimem[robotics] to start the ROS node") from None
+            raise RuntimeError("install ROS 2 rclpy/std_msgs and unimem-ai[robotics] to start the ROS node") from None
         node_factory, message_type = Node, String
     config = {
         "start": "/task/start",

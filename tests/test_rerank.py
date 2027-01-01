@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("mcp", reason="`unimem serve` needs the MCP SDK: pip install 'unimem[serve]'")
+pytest.importorskip("mcp", reason="`unimem serve` needs the MCP SDK: pip install 'unimem-ai[serve]'")
 
 from tests import test_mcp_fusion as fusion_tests  # noqa: E402
 from tests.test_hybrid_retrieval import _args  # noqa: E402

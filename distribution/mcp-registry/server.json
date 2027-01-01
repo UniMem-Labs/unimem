@@ -11,7 +11,7 @@
   "packages": [
     {
       "registryType": "pypi",
-      "identifier": "unimem",
+      "identifier": "unimem-ai",
       "version": "1.0.0",
       "transport": {
         "type": "stdio"

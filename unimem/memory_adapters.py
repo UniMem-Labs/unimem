@@ -493,7 +493,7 @@ class VendorReadAdapter:
             try:
                 import httpx
             except ImportError:
-                raise RuntimeError(f"install unimem[memory-{provider}] for the HTTP read adapter") from None
+                raise RuntimeError(f"install unimem-ai[memory-{provider}] for the HTTP read adapter") from None
             client = httpx.Client(timeout=10, follow_redirects=False)
         self.client, self.name, self.endpoint = client, provider, endpoint
         self.scope, self._headers = copy.deepcopy(scope), dict(headers or {})

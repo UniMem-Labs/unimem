@@ -213,7 +213,7 @@ class _Local:
             from unimem.conversation import embed
 
             if not embed.available():
-                raise EmbeddingError("local embeddings need the attention extra: pip install 'unimem[attention]'")
+                raise EmbeddingError("local embeddings need the attention extra: pip install 'unimem-ai[attention]'")
             from sentence_transformers import SentenceTransformer
 
             from unimem.rerank_arm import _no_progress_bars
@@ -416,7 +416,7 @@ class _FastEmbed:
                 )
             except ImportError as exc:
                 raise EmbeddingError(
-                    "FastEmbed embeddings need the optional dependency: pip install 'unimem[fastembed]'"
+                    "FastEmbed embeddings need the optional dependency: pip install 'unimem-ai[fastembed]'"
                 ) from exc
             except Exception as exc:  # noqa: BLE001 - optional backend errors vary
                 if cache_only:

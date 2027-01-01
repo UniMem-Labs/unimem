@@ -3,7 +3,7 @@ requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "unimem"
+name = "unimem-ai"
 version = "1.0.0"
 description = "Measure whether agent memory actually helps: randomized per-memory holdouts, anytime-valid outcome measurement, automatic withdrawal of harmful memories, signed proof reports. Self-hosted engine and MCP server for any agent platform."
 readme = "README.md"

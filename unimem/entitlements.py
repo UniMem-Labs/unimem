@@ -332,7 +332,7 @@ def status(*, now: str | None = None, deployment_mode: str | None = None) -> Sta
             except (PermissionError, ValueError, ImportError) as exc:
                 message = str(exc)
                 if isinstance(exc, ImportError):
-                    message = "license verification needs `pip install 'unimem[security]'`"
+                    message = "license verification needs `pip install 'unimem-ai[security]'`"
                 result = Status("free", enforced, compiled, features_for("free"), error=message, authority=source)
             else:
                 plan = claims["plan"]

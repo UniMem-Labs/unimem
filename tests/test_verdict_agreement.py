@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-pytest.importorskip("mcp", reason="`unimem serve` needs the MCP SDK: pip install 'unimem[serve]'")
+pytest.importorskip("mcp", reason="`unimem serve` needs the MCP SDK: pip install 'unimem-ai[serve]'")
 
 from tests.test_harm_policy import BAD, _store  # noqa: E402
 from tests.test_mcp_server import cli  # noqa: E402

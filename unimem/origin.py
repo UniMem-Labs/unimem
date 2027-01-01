@@ -33,7 +33,7 @@ def ed25519_public_bytes(private_key_bytes: bytes) -> bytes:
         from cryptography.hazmat.primitives import serialization
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     except ImportError:
-        raise RuntimeError("Ed25519 signing requires unimem[security]") from None
+        raise RuntimeError("Ed25519 signing requires unimem-ai[security]") from None
     public_key = Ed25519PrivateKey.from_private_bytes(private_key_bytes).public_key()
     raw_method = getattr(public_key, "public_bytes_raw", None)
     if callable(raw_method):
@@ -58,7 +58,7 @@ def bind(record: dict, principal: Principal, *, _detached: bool = False) -> dict
         try:
             from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         except ImportError:
-            raise RuntimeError("Ed25519 signing requires unimem[security]") from None
+            raise RuntimeError("Ed25519 signing requires unimem-ai[security]") from None
         body["algorithm"] = "ed25519"
         signature = Ed25519PrivateKey.from_private_bytes(principal.key).sign(_bytes(body))
         return {**body, "signature": base64.b64encode(signature).decode("ascii")}

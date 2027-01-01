@@ -110,7 +110,7 @@ First operation in a fresh workload process (includes lazy initialization):
 The numerical accelerators are optional:
 
 ```bash
-python -m pip install 'unimem[performance]'
+python -m pip install 'unimem-ai[performance]'
 ```
 
 Core-only installations retain scalar implementations. Very small vector

@@ -31,12 +31,12 @@ def validate_properties(value: dict, schema: dict) -> None:
         try:
             validate.assert_supported_schema(simple)
         except validate.UnsupportedSchemaError as exc:
-            raise OntologyError("this property schema requires unimem[ontology]: " + str(exc)) from exc
+            raise OntologyError("this property schema requires unimem-ai[ontology]: " + str(exc)) from exc
         errors = validate.validate(value, simple)
         if extra is False and set(value) - set(simple.get("properties", {})):
             errors.append("entity has undeclared properties")
         elif extra is not True and extra is not False:
-            raise OntologyError("schema-valued additionalProperties requires unimem[ontology]")
+            raise OntologyError("schema-valued additionalProperties requires unimem-ai[ontology]")
     else:
         try:
             Draft202012Validator.check_schema(schema)

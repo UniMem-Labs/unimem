@@ -67,7 +67,7 @@ raises into the executor (which would stop the node). CI injects a mock
 rclpy-compatible node and exercises recall, outcome and scene callbacks.
 
 `frontier robot-ingest` accepts `format`, `path`, `environment` and `robot`.
-LeRobot JSONL metadata needs no tensor stack; MCAP requires `unimem[mcap]`.
+LeRobot JSONL metadata needs no tensor stack; MCAP requires `unimem-ai[mcap]`.
 MCAP reads only bounded JSON episode channels. Episode summaries and sensor
 readings become governed traces; SHA256 media references preserve addresses.
 Raw image/audio/video decoding and conversion to a training dataset stay at the

@@ -1177,7 +1177,7 @@ def _run(args: argparse.Namespace) -> int:
         if not args.lexical:
             print(
                 "[unimem] Semantic retrieval requires the optional attention extra "
-                "(numpy + sentence-transformers): `pip install unimem[attention]`. "
+                "(numpy + sentence-transformers): `pip install unimem-ai[attention]`. "
                 "Falling back to lexical (word-overlap) retrieval.",
                 file=sys.stderr,
             )

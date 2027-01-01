@@ -19,7 +19,7 @@ FILLER = [
     ("rotate-api-keys", "rotate api keys quarterly and revoke the old ones"),
 ]
 
-pytest.importorskip("mcp", reason="`unimem serve` needs the MCP SDK: pip install 'unimem[serve]'")
+pytest.importorskip("mcp", reason="`unimem serve` needs the MCP SDK: pip install 'unimem-ai[serve]'")
 
 from unimem import mcp_server  # noqa: E402  (needs the SDK)
 

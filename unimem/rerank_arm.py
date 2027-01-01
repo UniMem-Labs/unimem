@@ -124,7 +124,7 @@ def _load(mode: str = DEFAULT_MODE, *, local_files_only: bool = False):
 def ready(mode: str = DEFAULT_MODE, *, local_files_only: bool = False) -> str:
     """Load the model now; "" when it can rerank, else why not."""
     if not available():
-        return "the reranker needs the attention extra (`pip install unimem[attention]`)"
+        return "the reranker needs the attention extra (`pip install unimem-ai[attention]`)"
     if not local_files_only and _worker_scores(mode, []) is not None:
         return ""
     try:

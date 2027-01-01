@@ -45,7 +45,7 @@ Rather than citing broad top-down AI market estimates, UniMem sizes its reachabl
 Developers adopt first; operations and security buyers expand later on the exact same measurement loop:
 
 1. **Developer PLG (coding agents with CI pass/fail):**
-   - A developer installs UniMem locally (`pip install unimem && unimem demo`), connects Claude Code, Cursor, Codex, or MCP (`unimem install --target claude-code`), and measures lessons against **CI pass/fail and PR merge/revert** (`hub/connectors/github.py`).
+   - A developer installs UniMem locally (`pip install unimem-ai && unimem demo`), connects Claude Code, Cursor, Codex, or MCP (`unimem install --target claude-code`), and measures lessons against **CI pass/fail and PR merge/revert** (`hub/connectors/github.py`).
    - Seeing the first `HURTS` verdict catch and withdraw a stale rule creates immediate internal trust with zero sales call.
 2. **Team Expansion (`growth`, \$29/mo):**
    - When a second engineer or agent shares one memory store, teams upgrade to the managed Hub with self-serve Stripe checkout to pool lessons across agents while keeping API usage predictable.
@@ -97,7 +97,7 @@ Developers adopt first; operations and security buyers expand later on the exact
 
 ## Operating priorities
 
-1. Tag and publish compiled Community wheels and thin SDKs (`unimem`, `unimem-client`, `@unimem/sdk`) via [`.github/workflows/release.yml`](../.github/workflows/release.yml), plus `@unimem/openclaw-memory`, `n8n-nodes-unimem`, and `unimem-hermes`.
+1. Tag and publish compiled Community wheels and thin SDKs (`unimem-ai`, `unimem-client`, `@unimem/sdk`) via [`.github/workflows/release.yml`](../.github/workflows/release.yml), plus `@unimem/openclaw-memory`, `n8n-nodes-unimem`, and `unimem-hermes`.
 2. Launch Stripe self-serve checkout for `growth` (\$29/mo) and `pilot_12w` (\$7,500) using `hub/billing.py`.
 3. Execute 12-week live pilots on real Zendesk, Intercom, and GitHub queues and publish dated, signed holdout proof reports (with customer permission).
 4. Complete SOC 2 Type I readiness ahead of multi-year regulated Enterprise VPC contracts.

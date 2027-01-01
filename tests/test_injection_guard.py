@@ -9,7 +9,7 @@ import pytest
 from tests.test_mcp_server import REPO_ROOT, _curate, call, cli
 from unimem import holdout_io, injection_guard, mcp_server, paths
 
-pytest.importorskip("mcp", reason="the MCP surface needs: pip install 'unimem[serve]'")
+pytest.importorskip("mcp", reason="the MCP surface needs: pip install 'unimem-ai[serve]'")
 
 
 @pytest.fixture

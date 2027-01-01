@@ -4,7 +4,7 @@ import os
 
 import pytest
 
-pytest.importorskip("opentelemetry.sdk", reason="needs the OpenTelemetry SDK: pip install 'unimem[otel]'")
+pytest.importorskip("opentelemetry.sdk", reason="needs the OpenTelemetry SDK: pip install 'unimem-ai[otel]'")
 
 from opentelemetry.sdk.trace import TracerProvider  # noqa: E402
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor  # noqa: E402

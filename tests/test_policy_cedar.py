@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-pytest.importorskip("cedarpy", reason="install unimem[policy-cedar] for native Cedar checks")
+pytest.importorskip("cedarpy", reason="install unimem-ai[policy-cedar] for native Cedar checks")
 
 from tests.test_policy_proof import example  # noqa: E402
 from unimem import policy_cedar, policy_proof  # noqa: E402

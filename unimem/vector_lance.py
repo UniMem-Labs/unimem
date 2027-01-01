@@ -31,7 +31,7 @@ class LanceVectorIndex:
             import lancedb
             import pyarrow as pa
         except ImportError:
-            raise RuntimeError("Lance indexing requires unimem[vector-lance]") from None
+            raise RuntimeError("Lance indexing requires unimem-ai[vector-lance]") from None
         directory = os.path.join(paths.memory_dir(root), "lance")
         paths.enforce_boundary(root, directory)
         paths.safe_prepare_output_path(os.path.join(directory, "index"))

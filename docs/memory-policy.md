@@ -141,7 +141,7 @@ transparency insertion commit in the same activation transaction.
 
 ## Optional native Cedar adapter
 
-Install `unimem[policy-cedar]` for the bounded compatible
+Install `unimem-ai[policy-cedar]` for the bounded compatible
 `cedarpy>=4.12.2,<5.0` SDK (Cedar engine 4.12.x). The core remains standard-library-only. `policy_cedar.export`
 produces actual Cedar policy text and a Cedar JSON schema, validates it with the
 native SDK, and compares every bounded decision using `is_authorized_batch`.

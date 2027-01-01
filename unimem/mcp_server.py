@@ -561,7 +561,7 @@ def build_server(root: str, *, allow_approval: bool = True):
         except (ModuleNotFoundError, ImportError) as exc:  # pragma: no cover - environment-dependent
             raise LocalStoreError(
                 "`unimem serve` needs the MCP SDK, which the base install does "
-                "not include. Install it with:  pip install 'unimem[serve]'"
+                "not include. Install it with:  pip install 'unimem-ai[serve]'"
             ) from exc
 
     from unimem import entitlements, telemetry
@@ -917,7 +917,7 @@ def build_server(root: str, *, allow_approval: bool = True):
             from unimem import semantic_arm
 
             if not semantic_arm.available():
-                fusion_skipped = "the semantic arm needs the attention extra (`pip install unimem[attention]`)"
+                fusion_skipped = "the semantic arm needs the attention extra (`pip install unimem-ai[attention]`)"
             else:
                 with _quiet():
                     fusion_skipped = semantic_arm.ensure_fresh(root)
@@ -3911,7 +3911,7 @@ def serve(root: str, *, allow_approval: bool = True) -> int:
     except (ModuleNotFoundError, ImportError) as exc:
         raise LocalStoreError(
             "`unimem serve` needs the async runtime, which the base install does "
-            "not include. Install it with:  pip install 'unimem[serve]'"
+            "not include. Install it with:  pip install 'unimem-ai[serve]'"
         ) from exc
 
     mcp = build_server(root, allow_approval=allow_approval)

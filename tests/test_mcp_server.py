@@ -11,7 +11,7 @@ import pytest
 
 from unimem import mcp_server, paths
 
-pytest.importorskip("mcp", reason="`unimem serve` needs the MCP SDK: pip install 'unimem[serve]'")
+pytest.importorskip("mcp", reason="`unimem serve` needs the MCP SDK: pip install 'unimem-ai[serve]'")
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -804,7 +804,7 @@ def test_serve_without_the_sdk_says_so(store, monkeypatch):
     monkeypatch.setattr(builtins, "__import__", refuse)
     with pytest.raises(mcp_server.LocalStoreError) as excinfo:
         mcp_server.build_server(store)
-    assert "unimem[serve]" in str(excinfo.value)
+    assert "unimem-ai[serve]" in str(excinfo.value)
 
 
 def _write_lesson(

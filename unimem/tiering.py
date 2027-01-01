@@ -533,7 +533,7 @@ class S3Cold:
             try:
                 import boto3
             except ImportError:
-                raise RuntimeError("install unimem[tier] for S3-compatible cold storage") from None
+                raise RuntimeError("install unimem-ai[tier] for S3-compatible cold storage") from None
             client = boto3.client("s3", region_name=region)
         self.client = client
 
@@ -574,7 +574,7 @@ class GCSCold:
             try:
                 from google.cloud import storage
             except ImportError:
-                raise RuntimeError("install unimem[tier] for GCS cold storage") from None
+                raise RuntimeError("install unimem-ai[tier] for GCS cold storage") from None
             client = storage.Client()
         self.bucket = client.bucket(fp.text(bucket))
 

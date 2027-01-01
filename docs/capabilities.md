@@ -15,7 +15,7 @@ This is UniMem's encoding inspired by
 [draft-niyikiza-oauth-attenuating-agent-tokens-01](https://www.ietf.org/archive/id/draft-niyikiza-oauth-attenuating-agent-tokens-01.html),
 published 15 June 2026 and expiring 17 December 2026. It is not JWT/AAT wire
 compatibility. Local chains use stdlib HMAC-SHA256. Cross-organization issuers use
-Ed25519 through `unimem[security]`, with public issuer and holder keys pinned
+Ed25519 through `unimem-ai[security]`, with public issuer and holder keys pinned
 by the receiving operator. Keys supplied by a token never establish trust.
 
 ## Enroll and delegate

@@ -17,5 +17,5 @@ source bytes are unchanged, and versions are scoped to the store. Place the
 prefix before the provider cache breakpoint and volatile memories after it.
 `compression.cache_prefix` accepts deployment-supplied cached/uncached prices and
 latency rates. Missing pricing produces no fabricated dollar savings. `KVReuse`
-is the optional self-hosted interface behind `unimem[kv-cache]`; actual KV
+is the optional self-hosted interface behind `unimem-ai[kv-cache]`; actual KV
 engines are provider plugins.

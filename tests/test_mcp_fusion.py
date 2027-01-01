@@ -12,7 +12,7 @@ from unimem.commands import query_cmd
 TASK = "password reset email suppression"
 SEMANTIC = ["refund-threshold", "suppression-list", "unsubscribe-sync"]
 
-pytest.importorskip("mcp", reason="`unimem serve` needs the MCP SDK: pip install 'unimem[serve]'")
+pytest.importorskip("mcp", reason="`unimem serve` needs the MCP SDK: pip install 'unimem-ai[serve]'")
 
 from unimem import mcp_server  # noqa: E402
 

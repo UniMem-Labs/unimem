@@ -96,7 +96,7 @@ jobs:
       - name: Smoke-test the installed wheel outside the checkout
         run: |
           "/opt/python/${{ matrix.python }}/bin/python" -m venv /tmp/community-env
-          /tmp/community-env/bin/pip install dist-community/unimem-*.whl
+          /tmp/community-env/bin/pip install dist-community/unimem_ai-*.whl
           cd /tmp
           /tmp/community-env/bin/unimem --version
           /tmp/community-env/bin/unimem license status | grep -q "compiled build, paid features enforced"

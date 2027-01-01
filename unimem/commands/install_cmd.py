@@ -407,7 +407,7 @@ def run(args: argparse.Namespace) -> int:
         print()
         print("  NOTE: the MCP server config written above runs `unimem serve`, which needs")
         print("  the async runtime. The base install does not include it — add it with:")
-        print("      pip install 'unimem[serve]'")
+        print("      pip install 'unimem-ai[serve]'")
         print("  Without it the agent platform will fail to start the unimem server.")
 
     print("[unimem] install complete.")

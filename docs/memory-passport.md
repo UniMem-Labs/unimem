@@ -73,7 +73,7 @@ trusting a key embedded in the bundle.
 Install the optional signature support:
 
 ```sh
-python -m pip install 'unimem[security]'
+python -m pip install 'unimem-ai[security]'
 unimem person identity --dest ./sender
 unimem person export export-request.json --dest ./sender
 ```

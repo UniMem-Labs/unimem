@@ -89,7 +89,7 @@ def add_parser(subparsers: argparse._SubParsersAction) -> None:
         "overlap. Measured on the held-out probe set: 32.6%% recall at a 0%% "
         "false-positive bar, against the lexical matcher's 8.7%% "
         "(commons/eval/semantic.py). Needs the optional model stack: "
-        "pip install 'unimem[attention]'.",
+        "pip install 'unimem-ai[attention]'.",
     )
     rep.add_argument(
         "--counts-only",
@@ -768,7 +768,7 @@ def run_fetch(args: argparse.Namespace) -> int:
         print("[unimem] the corpus was truncated at the server's limit; pass --limit to ask for more.", file=sys.stderr)
     print("[unimem] from here nothing needs to leave this machine:")
     print(f"    unimem commons report --from <your failures> --corpus {args.out}")
-    print("    ... add --semantic for the higher-recall matcher (pip install 'unimem[attention]').")
+    print("    ... add --semantic for the higher-recall matcher (pip install 'unimem-ai[attention]').")
     return 0
 
 

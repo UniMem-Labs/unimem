@@ -120,7 +120,7 @@ def providers_run_config(args):
     try:
         from unimem.provider_config import EmbedderConfig, LLMConfig, VectorStoreConfig
     except ImportError:
-        raise CapabilityError("provider schemas require pip install 'unimem[providers]'") from None
+        raise CapabilityError("provider schemas require pip install 'unimem-ai[providers]'") from None
     model = {"llm": LLMConfig, "embedding": EmbedderConfig, "vector": VectorStoreConfig}[args.kind]
     if args.action == "schema":
         result = model.model_json_schema()

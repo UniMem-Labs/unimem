@@ -17,7 +17,7 @@ To connect one:
      (`python -m hub.manage issue-key <org_id>`).
   2. Set UNIMEM_HUB_URL (e.g. http://localhost:8420/mcp) and
      UNIMEM_HUB_API_KEY, or pass --hub-url/--hub-api-key.
-  3. Install the client extra: `pip install unimem[hub-sync]`.
+  3. Install the client extra: `pip install unimem-ai[hub-sync]`.
   4. Re-run `unimem sync` (pushes active lessons + pulls search
      results by default), or `--push`/`--pull` for just one direction.
      `--push-traces` additionally pushes captured traces (including any

@@ -24,7 +24,7 @@ def _aes() -> Any:
     try:
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     except ImportError:
-        raise RuntimeError("subject-key encryption requires unimem[security]") from None
+        raise RuntimeError("subject-key encryption requires unimem-ai[security]") from None
     return AESGCM
 
 

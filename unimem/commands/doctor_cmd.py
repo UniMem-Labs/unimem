@@ -46,7 +46,7 @@ def add_parser(subparsers: argparse._SubParsersAction) -> None:
 TROUBLESHOOTING: dict[str, tuple[str, str]] = {
     "Python >= 3.10": (
         "The package uses syntax and library features from Python 3.10.",
-        "Install Python 3.10 or newer and reinstall: `python3 -m pip install unimem`.",
+        "Install Python 3.10 or newer and reinstall: `python3 -m pip install unimem-ai`.",
     ),
     "PyYAML importable": (
         "Lessons and traces are Markdown with YAML frontmatter, read with PyYAML.",
@@ -60,7 +60,7 @@ TROUBLESHOOTING: dict[str, tuple[str, str]] = {
         "Remote clients may authenticate with JWT access tokens from your authorization server "
         "(UNIMEM_OAUTH_ISSUER / _AUDIENCE / _JWKS_URL or _JWKS_FILE).",
         "Set both issuer and audience and exactly one JWKS source (https, or a file), and "
-        "`python3 -m pip install 'unimem[security]'`; unset UNIMEM_OAUTH_ISSUER "
+        "`python3 -m pip install 'unimem-ai[security]'`; unset UNIMEM_OAUTH_ISSUER "
         "to turn OAuth off.",
     ),
     "git on PATH": (
@@ -103,11 +103,11 @@ TROUBLESHOOTING: dict[str, tuple[str, str]] = {
     ),
     "attention extra (numpy + sentence-transformers)": (
         "Semantic ranking needs numpy and sentence-transformers; without them retrieval is lexical.",
-        "`python3 -m pip install 'unimem[attention]'`, then `unimem index`.",
+        "`python3 -m pip install 'unimem-ai[attention]'`, then `unimem index`.",
     ),
     "MCP SDK (agent-native access via `unimem serve`)": (
         "`unimem serve` needs the MCP SDK.",
-        "`python3 -m pip install 'unimem[serve]'`.",
+        "`python3 -m pip install 'unimem-ai[serve]'`.",
     ),
     "reference attention/query.py": (
         "The semantic query script ships inside the package.",
@@ -582,7 +582,7 @@ def run(args: argparse.Namespace) -> int:
     else:
         _info(
             "attention extra (numpy + sentence-transformers)",
-            "not installed; optional -- `pip install unimem[attention]` for semantic retrieval",
+            "not installed; optional -- `pip install unimem-ai[attention]` for semantic retrieval",
         )
 
     if _installed("mcp"):
@@ -590,7 +590,7 @@ def run(args: argparse.Namespace) -> int:
     else:
         _info(
             "MCP SDK (agent-native access via `unimem serve`)",
-            "not installed; optional -- `pip install unimem[serve]` to let agents "
+            "not installed; optional -- `pip install unimem-ai[serve]` to let agents "
             "that cannot run a shell use this store",
         )
 

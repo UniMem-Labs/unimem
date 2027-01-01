@@ -37,4 +37,4 @@ compaction adapters; the certificate explicitly does not claim remote erasure.
 A bounded `probe` detects retained content through a live retriever and reports a
 pass/fail threshold. It is a diagnostic, not a universal membership-inference or
 GDPR-compliance guarantee. Use the security extra; missing cryptography raises a
-clear `unimem[security]` error instead of storing plaintext silently.
+clear `unimem-ai[security]` error instead of storing plaintext silently.

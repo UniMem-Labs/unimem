@@ -329,7 +329,7 @@ async def _open_session(hub_url: str, api_key: str, timeout_seconds: float):
         from mcp.client.streamable_http import streamable_http_client
     except ImportError as exc:
         raise HubClientUnavailable(
-            "the Hub client needs the optional 'mcp' dependency. Install it with `pip install unimem[hub-sync]`."
+            "the Hub client needs the optional 'mcp' dependency. Install it with `pip install unimem-ai[hub-sync]`."
         ) from exc
 
     expected_hosts = {pin["host"].lower().rstrip(".")}

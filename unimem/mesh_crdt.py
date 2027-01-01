@@ -19,7 +19,7 @@ def _ed25519() -> Any:
     try:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     except ImportError:
-        raise RuntimeError("install unimem[crdt] for signed robot mesh operations") from None
+        raise RuntimeError("install unimem-ai[crdt] for signed robot mesh operations") from None
     return Ed25519PublicKey
 
 
@@ -74,7 +74,7 @@ def sign_operation(
     try:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     except ImportError:
-        raise RuntimeError("install unimem[crdt] for signed robot mesh operations") from None
+        raise RuntimeError("install unimem-ai[crdt] for signed robot mesh operations") from None
     try:
         secret = bytes.fromhex(private_key)
     except ValueError:

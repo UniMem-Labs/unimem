@@ -71,7 +71,7 @@ class LLMFactory:
         try:
             from unimem.provider_config import LLMConfig
         except ImportError:
-            raise CapabilityError("mapping configurations require pip install 'unimem[providers]'") from None
+            raise CapabilityError("mapping configurations require pip install 'unimem-ai[providers]'") from None
         if isinstance(config, LLMConfig):
             validated = config
         elif isinstance(config, dict):
@@ -101,7 +101,7 @@ class EmbedderFactory:
         try:
             from unimem.provider_config import EmbedderConfig
         except ImportError:
-            raise CapabilityError("mapping configurations require pip install 'unimem[providers]'") from None
+            raise CapabilityError("mapping configurations require pip install 'unimem-ai[providers]'") from None
         validated = config if isinstance(config, EmbedderConfig) else EmbedderConfig.model_validate(config)
         return embeddings.provider(validated.tag(), local_files_only=validated.cache_only)
 
@@ -373,7 +373,7 @@ class BackendFactory:
         try:
             from unimem.provider_config import VectorStoreConfig
         except ImportError:
-            raise CapabilityError("mapping configurations require pip install 'unimem[providers]'") from None
+            raise CapabilityError("mapping configurations require pip install 'unimem-ai[providers]'") from None
         validated = config if isinstance(config, VectorStoreConfig) else VectorStoreConfig.model_validate(config)
         from unimem.secrets_provider import env_secret
 

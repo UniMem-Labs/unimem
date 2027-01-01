@@ -21,7 +21,7 @@ consistency proof before accepting a new one.
 
 HMAC is a shared-secret MAC, not public non-repudiation. Configure the store's
 Ed25519 identity with `unimem assurance signing --algorithm ed25519` and
-install `unimem[security]` for public verification. Verifiers must obtain
+install `unimem-ai[security]` for public verification. Verifiers must obtain
 the public key through a trusted channel, not from an untrusted receipt.
 
 On the Hub, configure `HUB_LEDGER_SIGNING_KEY` (at least 32 bytes) and optionally

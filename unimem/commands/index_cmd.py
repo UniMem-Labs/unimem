@@ -27,7 +27,7 @@ def run(args: argparse.Namespace) -> int:
     if not has_attention_deps():
         print(
             "[unimem] Building the attention index requires the optional attention "
-            "extra (numpy + sentence-transformers): `pip install unimem[attention]`.",
+            "extra (numpy + sentence-transformers): `pip install unimem-ai[attention]`.",
             file=sys.stderr,
         )
         return 1

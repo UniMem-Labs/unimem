@@ -29,7 +29,7 @@ def _sdk() -> Any:
     try:
         sdk = importlib.import_module("cedarpy")
     except ImportError as exc:
-        raise RuntimeError("Install unimem[policy-cedar] for actual Cedar validation") from exc
+        raise RuntimeError("Install unimem-ai[policy-cedar] for actual Cedar validation") from exc
     installed = _sdk_version()
     try:
         parts = tuple(int(piece) for piece in installed.split(".")[:3])

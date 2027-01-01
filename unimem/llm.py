@@ -564,7 +564,7 @@ def _call_with_image(
 
 
 def _sdk_missing(provider: str, package: str) -> LLMUnavailable:
-    return LLMUnavailable(f"provider {provider!r} needs the optional {package} package: pip install 'unimem[llm]'")
+    return LLMUnavailable(f"provider {provider!r} needs the optional {package} package: pip install 'unimem-ai[llm]'")
 
 
 def _call_local(config: Config, prompt: str) -> tuple[str, dict]:

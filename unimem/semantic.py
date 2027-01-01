@@ -29,7 +29,7 @@ MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
 _INSTALL_HINT = (
     "semantic matching needs the optional model stack:\n"
-    "    python -m pip install 'unimem[attention]'\n"
+    "    python -m pip install 'unimem-ai[attention]'\n"
     "It is optional because it pulls torch, which is a large download. The "
     "lexical matcher ships by default and needs nothing extra."
 )

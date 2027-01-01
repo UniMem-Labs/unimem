@@ -13,7 +13,7 @@ from unimem import otel_memory
 otel_memory.configure(root, enabled=True, include_content=False)
 ```
 
-Install `unimem[otel]` and configure the existing OpenTelemetry pipeline
+Install `unimem-ai[otel]` and configure the existing OpenTelemetry pipeline
 (`UNIMEM_OTEL=1`, an SDK exporter and its endpoint) to export spans.
 The extra supplies the SDK; an OTLP exporter is a separate deployment dependency.
 With no SDK or tracer, canonical operations continue normally. A created span

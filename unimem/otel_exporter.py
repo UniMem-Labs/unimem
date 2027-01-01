@@ -87,7 +87,7 @@ class UniMemSpanExporter:
         try:
             import opentelemetry.sdk.trace.export  # noqa: F401
         except ImportError as exc:
-            raise ImportError("UniMemSpanExporter needs the OpenTelemetry SDK: pip install 'unimem[otel]'") from exc
+            raise ImportError("UniMemSpanExporter needs the OpenTelemetry SDK: pip install 'unimem-ai[otel]'") from exc
         self._root = paths.resolve_root(dest)
         self._agent_type = agent_type
         self._profile = profile

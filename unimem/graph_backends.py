@@ -278,7 +278,7 @@ class Neo4jGraph(_SnapshotGraph):
         try:
             from neo4j import GraphDatabase
         except ImportError:
-            raise RuntimeError("Neo4j backend requires unimem[graph]") from None
+            raise RuntimeError("Neo4j backend requires unimem-ai[graph]") from None
         self.driver = GraphDatabase.driver(uri, auth=(username, password))
         self.database = database
 
@@ -309,7 +309,7 @@ class FalkorGraph(_SnapshotGraph):
         try:
             from falkordb import FalkorDB
         except ImportError:
-            raise RuntimeError("Falkor backend requires unimem[graph]") from None
+            raise RuntimeError("Falkor backend requires unimem-ai[graph]") from None
         self.db = FalkorDB(host=host, port=port, password=password)
         self.graph = self.db.select_graph(graph_name)
         self.graph_name = graph_name

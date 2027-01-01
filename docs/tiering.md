@@ -41,7 +41,7 @@ withdrawal. Filesystem durability still depends on the storage stack honoring
 those operations. A namespace can reference at most 512 distinct active sources
 for migration admission.
 
-The default cold tier is `memory/tier-cold`. Install `unimem[tier]` for S3
+The default cold tier is `memory/tier-cold`. Install `unimem-ai[tier]` for S3
 or GCS, create `S3Cold(bucket, region)` or `GCSCold(bucket, region)`, and register
 the backend in the trusted operator process with `tiering.register_backend`.
 S3-compatible endpoints use an injected configured client. Tests use fake

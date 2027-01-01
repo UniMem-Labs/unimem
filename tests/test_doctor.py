@@ -95,7 +95,7 @@ class TestDoctorReportsAgentNativeAccess:
         real = doctor_cmd._installed
         monkeypatch.setattr(doctor_cmd, "_installed", lambda name: False if name == "mcp" else real(name))
         out = self._run(tmp_path, capsys)
-        assert "unimem[serve]" in out
+        assert "unimem-ai[serve]" in out
         line = next(x for x in out.splitlines() if "unimem serve" in x)
         assert line.startswith("[INFO]"), line
 

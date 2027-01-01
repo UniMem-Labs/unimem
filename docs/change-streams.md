@@ -40,7 +40,7 @@ input cursor until renewal, so an interrupted reader can retry. An in-process
 SDK without a request connection still returns diffs and reports notifications
 unavailable. There are at most 32 active notification leases per server.
 
-Kafka/Redpanda uses `unimem[kafka]`. Construct a producer with
+Kafka/Redpanda uses `unimem-ai[kafka]`. Construct a producer with
 `change_stream.kafka_producer(config)` and call
 `change_stream.forward_kafka(root, identity, producer, topic, context=labels)`.
 Broker authentication, encryption, residency and topic authorization are operator

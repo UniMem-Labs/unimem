@@ -159,7 +159,7 @@ class TestMcpApproveLessonRefusesARestatement:
 
     @pytest.fixture
     def server(self, store):
-        pytest.importorskip("mcp", reason="`unimem serve` needs the MCP SDK: pip install 'unimem[serve]'")
+        pytest.importorskip("mcp", reason="`unimem serve` needs the MCP SDK: pip install 'unimem-ai[serve]'")
         return mcp_server.build_server(store)
 
     def _call(self, server, name: str, **arguments) -> dict:

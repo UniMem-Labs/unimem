@@ -76,9 +76,9 @@ trampoline_re = re.compile(
 )
 forbidden_ext = (".pyc", ".pyo", ".c", ".h", ".pxd", ".pyx")
 leaks = []
-wheels = list(pathlib.Path(sys.argv[1]).glob("unimem-*.whl"))
+wheels = list(pathlib.Path(sys.argv[1]).glob("unimem_ai-*.whl"))
 if not wheels:
-    sys.exit(f"no unimem-*.whl found in {sys.argv[1]}")
+    sys.exit(f"no unimem_ai-*.whl found in {sys.argv[1]}")
 for wheel in wheels:
     with zipfile.ZipFile(wheel) as archive:
         names = set(archive.namelist())

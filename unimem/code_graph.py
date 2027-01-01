@@ -90,7 +90,7 @@ def typescript_structure(text: str, *, tsx: bool = False) -> tuple[list[dict], l
         import tree_sitter_typescript
         from tree_sitter import Language, Parser
     except ImportError:
-        raise CapabilityError("TypeScript graphs require unimem[code]") from None
+        raise CapabilityError("TypeScript graphs require unimem-ai[code]") from None
     source = text.encode()
     language = tree_sitter_typescript.language_tsx() if tsx else tree_sitter_typescript.language_typescript()
     root = Parser(Language(language)).parse(source).root_node

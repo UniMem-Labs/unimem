@@ -202,7 +202,7 @@ class TestIndexCmd:
             rc = index_cmd.run(args)
             assert rc == 1
             captured = capsys.readouterr()
-            assert "pip install unimem[attention]" in captured.err
+            assert "pip install unimem-ai[attention]" in captured.err
 
     def test_index_cmd_with_deps_runs_script(self):
         from unimem.commands import index_cmd
@@ -244,7 +244,7 @@ class TestInstallCmdTargets:
                 with patch("importlib.util.find_spec", return_value=None):
                     install_cmd.run(args)
         out = capsys.readouterr().out
-        assert "unimem[serve]" in out
+        assert "unimem-ai[serve]" in out
         assert "async runtime" in out
 
     def test_install_no_serve_warning_for_non_mcp_targets(self, tmp_path, capsys):
@@ -253,7 +253,7 @@ class TestInstallCmdTargets:
             with patch("importlib.util.find_spec", return_value=None):
                 install_cmd.run(args)
         out = capsys.readouterr().out
-        assert "unimem[serve]" not in out
+        assert "unimem-ai[serve]" not in out
 
 
 class TestReportHtml:
@@ -326,7 +326,7 @@ class TestMcpServerDraftLessonErrorHandling:
     def test_draft_lesson_handles_validation_exception(self, tmp_path):
         import asyncio
 
-        pytest.importorskip("mcp", reason="`unimem serve` needs the MCP SDK: pip install 'unimem[serve]'")
+        pytest.importorskip("mcp", reason="`unimem serve` needs the MCP SDK: pip install 'unimem-ai[serve]'")
         from unimem import mcp_server
 
         lessons_dir = tmp_path / "memory" / "lessons"

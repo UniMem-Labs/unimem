@@ -87,7 +87,7 @@ def mcap_file(
         from mcap.records import Channel, Chunk, Message
         from mcap.stream_reader import StreamReader, breakup_chunk
     except ImportError:
-        raise RuntimeError("install unimem[mcap] for MCAP container ingest") from None
+        raise RuntimeError("install unimem-ai[mcap] for MCAP container ingest") from None
     if Path(path).stat().st_size > 64 * fp.MAX_BYTES:
         raise ValueError("MCAP file exceeds 64 MiB; segment it at the edge")
     # Bound decompression before parsing a container; the MCAP reader's default
@@ -108,14 +108,14 @@ def mcap_file(
                         try:
                             import zstandard
                         except ImportError:
-                            raise RuntimeError("install unimem[mcap] with zstandard support") from None
+                            raise RuntimeError("install unimem-ai[mcap] with zstandard support") from None
                         with zstandard.ZstdDecompressor().stream_reader(record.data) as decoder:
                             data = decoder.read(8 * fp.MAX_BYTES + 1)
                     elif record.compression == "lz4":
                         try:
                             from lz4.frame import LZ4FrameDecompressor
                         except ImportError:
-                            raise RuntimeError("install unimem[mcap] with lz4 support") from None
+                            raise RuntimeError("install unimem-ai[mcap] with lz4 support") from None
                         data = LZ4FrameDecompressor().decompress(record.data, max_length=8 * fp.MAX_BYTES + 1)
                     elif record.compression == "":
                         data = record.data

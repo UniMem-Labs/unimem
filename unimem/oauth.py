@@ -26,7 +26,7 @@ Configuration (environment, or the same keys in ``memory/oauth.json``)::
 Scopes: ``unimem:admin`` acts as the store operator; ``unimem:memory``
 acts as an agent confined to its own ``agent:<id>`` scope, exactly like a key
 from ``unimem init --agent``. The verification primitives need the optional
-``cryptography`` package (``pip install 'unimem[security]'``).
+``cryptography`` package (``pip install 'unimem-ai[security]'``).
 """
 
 from __future__ import annotations
@@ -303,7 +303,7 @@ def _verify_signature(alg: str, jwk: dict, signing_input: bytes, signature: byte
         from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
     except ImportError:
         raise CapabilityError(
-            "OAuth token verification needs the security extra", remediation="pip install 'unimem[security]'"
+            "OAuth token verification needs the security extra", remediation="pip install 'unimem-ai[security]'"
         ) from None
     try:
         if alg in ("RS256", "PS256"):
