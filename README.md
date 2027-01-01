@@ -96,7 +96,7 @@ Read the 30-second licensing and defensibility boundary in [docs/editions.md](do
 ## Connect your agents & workflows
 
 - **Local HTTP gateway & console:** `unimem up --dest /path/to/project` (default port `8787`, OpenAPI contract in `openapi/gateway.json`).
-- **MCP server (stdio / SSE / streamable HTTP):** `unimem serve --transport stdio --dest ./mem` (60+ local tools; 34 scope-checked Hub tools).
+- **MCP server (stdio / SSE / streamable HTTP):** `unimem serve --transport stdio --dest ./mem` (90+ local tools; 34 scope-checked Hub tools).
 - **Claude Code plugin (guided proof):** `/plugin marketplace add UniMem-Labs/unimem`, then `/plugin install unimem@unimem` — wires the MCP memory server and a skill that walks a randomized proof on your own agent's memory, with a rehearsal mode that needs no real traffic.
 - **Coding agents:** `unimem install --target claude-code` (also `cursor`, `windsurf`, `codex`, `copilot`, `gemini`, `devin`, `opencode`, `generic-mcp`).
 - **Automation & agent ecosystems** (in preparation — integrations are developed in `distribution/`; registry publication follows the core release):
