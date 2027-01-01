@@ -1,0 +1,16 @@
+{
+  "scorer": "count-v1",
+  "floor": 0.0,
+  "fusion": "none",
+  "rrf_k": 60,
+  "max_lessons": 10,
+  "max_chars": 8000,
+  "redundancy_threshold": 0.0,
+  "reliability_weight": 0.0,
+  "recency_weight": 0.0,
+  "graph_weight": 1.0,
+  "harm_policy": "withdraw",
+  "rerank": "none",
+  "configured_at": "2026-12-30T15:08:34.863464+00:00",
+  "note": "unimem demo"
+}

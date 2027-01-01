@@ -60,7 +60,7 @@ UniMem separates **finding past context** from **proving a memory improves outco
     under test (still randomized)                 retry-429
 ```
 
-<sub>`unimem demo` simulates ticket outcomes with planted effects so you can verify the math against known ground truth. The store, randomization, integrity audit, analysis, and withdrawal are the real product. Pass `--keep DIR` to inspect the resulting store.</sub>
+<sub>`unimem demo` simulates ticket outcomes with planted effects so you can verify the math against known ground truth. The store, randomization, integrity audit, analysis, and withdrawal are the real product.  Pass `--keep DIR` to inspect the resulting store — or browse a committed example run in [examples/withdrawal-evidence](examples/withdrawal-evidence/), including the signed withdrawal record and transparency log.</sub>
 
 ---
 
