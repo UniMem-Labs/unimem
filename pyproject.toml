@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "unimem"
 version = "1.0.0"
-description = "UniMem Protocol client — capture agent experience, validate lessons, and inject them into any agent platform (Claude Code, Cursor, Devin, Windsurf, generic MCP)."
+description = "Measure whether agent memory actually helps: randomized per-memory holdouts, anytime-valid outcome measurement, automatic withdrawal of harmful memories, signed proof reports. Self-hosted engine and MCP server for any agent platform."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "LicenseRef-UniMem-Commercial"
@@ -94,7 +94,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/UniMem-Labs/unimem"
+Homepage = "https://unimem.org"
+Source = "https://github.com/UniMem-Labs/unimem"
+Proof-example = "https://github.com/UniMem-Labs/unimem/tree/main/examples/proof-report"
 
 [project.scripts]
 unimem = "unimem.cli:main"
