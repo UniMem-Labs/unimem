@@ -1000,6 +1000,31 @@ def recall_add_parser(subparsers: argparse._SubParsersAction) -> None:
     p.set_defaults(func=recall_run)
 
 
+def _lessons_awaiting_review(root: str) -> int:
+    """Count review-status lessons without ever breaking recall: a read failure is simply not hinted."""
+    import os
+
+    from unimem import frontmatter, paths
+
+    try:
+        ldir = paths.lessons_dir(root)
+        if not os.path.isdir(ldir):
+            return 0
+        count = 0
+        for entry in os.scandir(ldir):
+            if not entry.name.endswith(".md"):
+                continue
+            try:
+                fm, _ = frontmatter.read(entry.path)
+            except Exception:
+                continue
+            if isinstance(fm, dict) and fm.get("status") == "review":
+                count += 1
+        return count
+    except Exception:
+        return 0
+
+
 def recall_run(args: argparse.Namespace) -> int:
     import json
     import sys
@@ -1041,6 +1066,14 @@ def recall_run(args: argparse.Namespace) -> int:
         print(json.dumps(result.to_dict(), indent=2))
         return 0
     print(result.context or "(nothing relevant in memory)")
+    if not result.context:
+        pending = _lessons_awaiting_review(paths.resolve_root(args.dest))
+        if pending:
+            print(
+                f"[unimem] note: {pending} lesson(s) sit in review, invisible to recall until approved "
+                "— `unimem lesson list --status review`",
+                file=sys.stderr,
+            )
     found = ", ".join(f"{k} {v}" for k, v in result.considered.items())
     print(f"\n[unimem] {result.tokens}/{result.budget} tokens; considered: {found or 'nothing'}", file=sys.stderr)
     for channel, error in result.errors.items():
