@@ -286,7 +286,7 @@ def run(args: argparse.Namespace) -> int:
 
     print()
     print("Next steps:")
-    print("  unimem proof wizard                                  # watch the measurement catch a harmful memory (simulated fleet)")
+    print("  unimem proof wizard --simulate                       # watch the measurement catch a harmful memory (simulated fleet)")
     print(f"  unimem lesson new --agent-type {args.agent_type} ...   # capture a validated rule")
     print(f"  unimem capture --agent-type {args.agent_type} ...      # capture raw experience")
     print("  unimem install --target claude-code|cursor|devin|windsurf|generic-mcp")
