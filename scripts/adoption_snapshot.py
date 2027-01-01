@@ -22,7 +22,7 @@ import urllib.request
 from typing import Any, Callable
 
 DEFAULT_REPO = "UniMem-Labs/unimem"
-DEFAULT_PYPI_PACKAGES = ("unimem", "unimem-client", "unimem-hermes")
+DEFAULT_PYPI_PACKAGES = ("unimem-ai", "unimem-client", "unimem-hermes")  # the bare "unimem" PyPI name is a squatted third-party placeholder — its downloads are never ours
 DEFAULT_NPM_PACKAGES = ("@unimem/openclaw-memory", "n8n-nodes-unimem", "@unimem/sdk")
 MAX_RESPONSE_BYTES = 1_048_576
 _REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
@@ -172,7 +172,9 @@ def render_markdown(snapshot: dict[str, Any]) -> str:
     if gh.get("status") == "ok":
         extra = ""
         if gh.get("clones_14d") is not None:
-            extra = f", {gh['clones_14d']} clones / {gh.get('unique_cloners_14d')} unique (14d)"
+            extra = (f", {gh['clones_14d']} clones / {gh.get('unique_cloners_14d')} unique (14d)"
+                     " — interpretation: clone counts are dominated by CI job checkouts;"
+                     " treat day-over-day unique-cloner jumps as signal, never absolute levels")
         lines.append(f"- **GitHub ({gh['repo']}):** {gh['stars']} stars, {gh['forks']} forks{extra}")
     else:
         lines.append(f"- **GitHub ({gh['repo']}):** `{gh.get('status')}`")
