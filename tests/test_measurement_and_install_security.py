@@ -237,6 +237,24 @@ class TestInstallCmdTargets:
                 target_path = tmp_path / expected_file
                 assert target_path.is_file(), f"Target {target} failed to write {expected_file}"
 
+    def test_install_warns_when_serve_runtime_missing(self, tmp_path, capsys):
+        args = types.SimpleNamespace(target="claude-code", dest=str(tmp_path))
+        with patch.object(install_cmd, "_write_local_mcp", return_value=None):
+            with patch.object(install_cmd, "_find_skill_md", return_value=None):
+                with patch("importlib.util.find_spec", return_value=None):
+                    install_cmd.run(args)
+        out = capsys.readouterr().out
+        assert "unimem[serve]" in out
+        assert "async runtime" in out
+
+    def test_install_no_serve_warning_for_non_mcp_targets(self, tmp_path, capsys):
+        args = types.SimpleNamespace(target="devin", dest=str(tmp_path))
+        with patch.object(install_cmd, "_find_skill_md", return_value=None):
+            with patch("importlib.util.find_spec", return_value=None):
+                install_cmd.run(args)
+        out = capsys.readouterr().out
+        assert "unimem[serve]" not in out
+
 
 class TestReportHtml:
     def test_wrap_page_structure(self):

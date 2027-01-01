@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import shutil
@@ -385,6 +386,23 @@ def run(args: argparse.Namespace) -> int:
             "for the CLI.\n",
             base_dir=dest,
         )
+
+    serve_wired = args.target in (
+        "claude-code",
+        "cursor",
+        "windsurf",
+        "generic-mcp",
+        "codex",
+        "copilot",
+        "gemini",
+        "opencode",
+    )
+    if serve_wired and importlib.util.find_spec("mcp") is None:
+        print()
+        print("  NOTE: the MCP server config written above runs `unimem serve`, which needs")
+        print("  the async runtime. The base install does not include it — add it with:")
+        print("      pip install 'unimem[serve]'")
+        print("  Without it the agent platform will fail to start the unimem server.")
 
     print("[unimem] install complete.")
     return 0
