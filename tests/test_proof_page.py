@@ -144,6 +144,19 @@ def test_a_simulated_fleet_reaches_the_planted_verdicts_through_the_whole_wizard
     assert os.path.isfile(os.path.join("proof-rehearsal", proof.PAGE_NAME))
 
 
+def test_the_builtin_coding_kit_rehearsal_reaches_the_planted_verdicts(tmp_path, capsys, monkeypatch):
+    """The small-design builtin kits are the rehearsals users actually run: 10% design
+    effects at a 60% baseline sit near the detection boundary, and the canary must still pass."""
+    monkeypatch.chdir(tmp_path)
+    store = str(tmp_path / "wiz")
+    code = main(
+        ["proof", "wizard", "coding", "--label", "rehearsal", "--daily", "100", "--yes", "--simulate", "--dest", store]
+    )
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert "every verdict matches what was planted" in out
+
+
 def test_the_wizard_without_a_tty_needs_its_answers_as_flags(easy_kit, tmp_path, capsys):
     assert main(["proof", "wizard", easy_kit, "--dest", str(tmp_path / "w")]) == 2
     assert "--label and --daily" in capsys.readouterr().err

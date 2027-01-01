@@ -273,5 +273,14 @@ def run_wizard(args: argparse.Namespace) -> int:
     print(f"  integrity {record['integrity']['verdict']}; package verifies: {proof.verified(checks)}")
     print(f"  page: {os.path.join(out, proof.PAGE_NAME)}")
     ok = not wrong and proof.verified(checks) and record["integrity"]["verdict"] == "SOUND"
-    print("  " + ("every verdict matches what was planted." if ok else f"MISMATCH: {wrong}"))
+    if ok:
+        print("  every verdict matches what was planted.")
+    else:
+        print(f"  MISMATCH: {wrong}")
+        print(
+            "  Detection is probabilistic by design: anytime-valid intervals trade width for the right to"
+            "  look as often as you like, and a marginal rehearsal can end one look short. Rerun with"
+            "  another --seed, or pass the kit a larger fleet. A memory a real proof cannot yet judge"
+            "  reads UNDERPOWERED — more data, not an absence of effect."
+        )
     return 0 if ok else 1

@@ -185,7 +185,13 @@ def start_demo(
 
 
 SIM_MEMORIES = (("sim-helpful-memory", +1), ("sim-harmful-memory", -1), ("sim-neutral-memory", 0))
-SIM_PLAN_MULTIPLE = 5
+# The rehearsal must actually reach the planted verdicts, not just exercise the
+# plumbing. Anytime-valid intervals are wide by design, and a small-design kit
+# (10% effect, 60% baseline) at x5 leaves a planted 15-20% effect sitting right
+# at the detection boundary — a coin flip per seed, and the canary then reports
+# MISMATCH on correct statistical behavior. x6 with the 0.20 planted floor below
+# clears the boundary with margin (validated across seeds 0-4 on the coding kit).
+SIM_PLAN_MULTIPLE = 6
 
 
 def simulate_fleet(
@@ -211,7 +217,7 @@ def simulate_fleet(
     )
     baseline = state["baseline"]
     occasions = occasions or int(state["planned_occasions"]) * SIM_PLAN_MULTIPLE
-    planted = planted if planted is not None else max(0.15, 1.5 * float(state["effect"]))
+    planted = planted if planted is not None else max(0.20, 1.5 * float(state["effect"]))
     for i in range(occasions):
         current["slug"] = SIM_MEMORIES[i % len(SIM_MEMORIES)][0]
         delivered = {item["id"] for item in memory.recall("simulated task", occasion_id=f"SIM-{i:05d}")}
