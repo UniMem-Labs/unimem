@@ -70,7 +70,7 @@ def commercial_tier(plan: str | None) -> str:
     return COMMERCIAL_TIERS.get(canonical, "developer")
 
 
-PRICING_URL = "https://unimem.dev/pricing"
+PRICING_URL = "https://unimem.org/pricing"
 
 
 @dataclass(frozen=True)
