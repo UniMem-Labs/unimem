@@ -69,7 +69,9 @@ _HUB_TOOLS = [
 
 _GENERIC_POINTER_SKILL = """---
 name: unimem
-description: "Memory discipline for agents — retrieve relevant lessons before substantive tasks, honour randomized withholds exactly, and capture outcomes after. Use when starting or finishing any non-trivial task, or when the user mentions memory, lessons, or UniMem."
+description: "Memory discipline for agents — retrieve relevant lessons before substantive tasks, \
+honour randomized withholds exactly, and capture outcomes after. Use when starting or finishing \
+any non-trivial task, or when the user mentions memory, lessons, or UniMem."
 ---
 
 # unimem — memory discipline
