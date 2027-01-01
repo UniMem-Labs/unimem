@@ -224,6 +224,25 @@ def _ask(prompt: str, default: str | None = None) -> str:
     return answer or (default or "")
 
 
+def _ask_float(prompt: str, allow_blank: bool = False) -> float | None:
+    """Re-ask until a finite number, a blank answer if allowed, or give up on a dead input stream."""
+    blanks = 0
+    while True:
+        raw = _ask(prompt)
+        if not raw:
+            if allow_blank:
+                return None
+            blanks += 1
+            if blanks >= 3:
+                raise proof.ProofError("the answer never arrived — pass the flag instead (see --help)")
+            print("[unimem] a number is needed here — or pass the flag instead (see --help).")
+            continue
+        try:
+            return float(raw)
+        except ValueError:
+            print(f"[unimem] {raw!r} is not a number — try again.")
+
+
 @_guard
 def run_wizard(args: argparse.Namespace) -> int:
     """Plan, confirm, start; with --simulate, rehearse the whole path and check the verdicts."""
@@ -240,13 +259,12 @@ def run_wizard(args: argparse.Namespace) -> int:
     label = args.label or (_ask("Whose proof is this (a customer or fleet name)") if interactive else "")
     daily = args.daily
     if daily is None and interactive:
-        daily = float(_ask(f"How many {kit.occasion_label}s per day"))
+        daily = _ask_float(f"How many {kit.occasion_label}s per day")
     if not label or daily is None:
         raise proof.ProofError("the wizard needs --label and --daily when it cannot ask")
     vpo = args.value_per_occasion
     if vpo is None and interactive:
-        raw = _ask("What is one improved occasion worth to you (blank to skip)")
-        vpo = float(raw) if raw else None
+        vpo = _ask_float("What is one improved occasion worth to you (blank to skip)", allow_blank=True)
 
     fc = proof._design(kit, daily, None, None, None)
     print(functions.render_forecast(fc))
