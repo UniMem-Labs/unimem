@@ -74,16 +74,16 @@ Why the others contributed nothing:
 
 Registered before the run and run as registered.
 
-- fingerprint `9b4bd46d890788ad4b83655a9ca39ad3defcc6de832addddf73039a5137a13b6`
+- fingerprint `4e384ecb401a9a7c373a6c208a6ee1fb9bbeb40a7fd31abbffdea1778057bd9f`
 
 ## Ledger and signature
 
 No ledger: nothing is billable here (no agreed value per occasion, an unreadable experiment, or nothing established).
 
 Ledger root `1d8041199d906bc4e6ac2c2a07d08e98720e7000c13bc6d95773e40dfd4c43b6`
-Data digest `81f0104d2901721a71f16110302e52076666c9cd4f81ca6ddb6ac4e980197b0b`
+Data digest `30421de075f578f649f092b5724abf9b5ccfe6d3d042bd79fb35ea911f5aa1e1`
 
-Signed by the issuer over the whole record, including the ledger root, the data digest and the pre-registration fingerprint (HMAC-SHA256, org `demo-support`, 2027-01-01T11:59:33.272211+00:00).
+Signed by the issuer over the whole record, including the ledger root, the data digest and the pre-registration fingerprint (HMAC-SHA256, org `demo-support`, 2027-01-01T12:32:13.829679+00:00).
 
 ## Check it yourself
 

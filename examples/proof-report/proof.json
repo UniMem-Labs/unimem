@@ -1,6 +1,6 @@
 {
   "allocation": [],
-  "audited_at": "2027-01-01T11:59:33.272211+00:00",
+  "audited_at": "2027-01-01T12:32:13.829679+00:00",
   "design": {
     "baseline": 0.7,
     "daily_occasions": 80.0,
@@ -40,12 +40,12 @@
     },
     "planned_occasions": 2638,
     "rate": 0.5,
-    "started_at": "2027-01-01T11:58:15.517044+00:00",
+    "started_at": "2027-01-01T12:32:10.912712+00:00",
     "value_per_occasion": null
   },
   "deviations": [],
   "evidence": {
-    "digest": "81f0104d2901721a71f16110302e52076666c9cd4f81ca6ddb6ac4e980197b0b",
+    "digest": "30421de075f578f649f092b5724abf9b5ccfe6d3d042bd79fb35ea911f5aa1e1",
     "file": "assignments.csv",
     "occasions": 2400,
     "rows": 2400
@@ -251,20 +251,20 @@
   "mode": "sequential",
   "org_id": "demo-support",
   "preregistration": {
-    "fingerprint": "9b4bd46d890788ad4b83655a9ca39ad3defcc6de832addddf73039a5137a13b6",
+    "fingerprint": "4e384ecb401a9a7c373a6c208a6ee1fb9bbeb40a7fd31abbffdea1778057bd9f",
     "holdout_rate": 0.5,
     "minimum_practical_effect": 0.05,
     "notes": "SYNTHETIC DEMO DATA: not a customer measurement",
     "planned_occasions": 2638,
     "primary_outcome": "resolved without reopen within 7 days, CSAT of at least 4/5, and no human takeover",
-    "registered_at": "2027-01-01T11:58:15.517044+00:00",
+    "registered_at": "2027-01-01T12:32:10.912712+00:00",
     "salt": "demo-support-0",
     "stopping_rule": "sequential"
   },
   "preregistration_clean": true,
-  "preregistration_fingerprint": "9b4bd46d890788ad4b83655a9ca39ad3defcc6de832addddf73039a5137a13b6",
+  "preregistration_fingerprint": "4e384ecb401a9a7c373a6c208a6ee1fb9bbeb40a7fd31abbffdea1778057bd9f",
   "schema": 1,
-  "signature": "935ddc9dae1e1ce90db8490a90dd22896ba5afc8b55e4e548f7bc86dea66504f",
+  "signature": "305dec132b7251d83e927314498cf3fd17611ab189bc5413bb6da31c11ef3fd1",
   "signed_over": [
     "org_id",
     "audited_at",
