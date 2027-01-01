@@ -225,8 +225,9 @@ def build_parser(only: str | None = None) -> argparse.ArgumentParser:
     """The CLI's parser: every subcommand, or just `only` when it names one."""
     parser = argparse.ArgumentParser(
         prog="unimem",
-        description="UniMem Protocol client - capture experience, curate lessons, "
-        "inject them into any agent platform. Spec: protocol/PROTOCOL.md",
+        description="Measure whether agent memory actually helps: capture experience, "
+        "curate lessons, measure them against real outcomes with randomized holdouts, "
+        "withdraw what hurts. Spec: protocol/PROTOCOL.md — start with: unimem demo",
     )
     parser.add_argument(
         "--version",
