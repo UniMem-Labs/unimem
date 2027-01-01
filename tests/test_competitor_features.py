@@ -646,9 +646,9 @@ class TestResolveContradiction:
         assert o.status == "superseded" and o.superseded_by == new.id
 
     def test_older_replacement_refused(self, store):
-        from unimem import hierarchical
-
         import datetime as _dt
+
+        from unimem import hierarchical
 
         future_date = (_dt.date.today() + _dt.timedelta(days=365)).isoformat()
         future, _ = hierarchical.add_fact(store, "Future policy", valid_from=future_date)
