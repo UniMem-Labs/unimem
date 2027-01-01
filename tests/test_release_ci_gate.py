@@ -105,7 +105,7 @@ def test_ci_redirects_are_refused_before_authentication_can_cross_origins():
 def test_both_publish_jobs_require_the_ci_gate_and_the_wheel_journey_is_wired():
     path = Path(__file__).resolve().parents[1] / ".github/workflows/release.yml"
     jobs = yaml.safe_load(path.read_text())["jobs"]
-    for name in ("publish-pypi", "publish-npm"):
+    for name in ("publish-pypi-unimem", "publish-pypi-unimem-client", "publish-npm"):
         assert "verify-ci" in jobs[name]["needs"]
     assert jobs["verify-ci"]["permissions"] == {"contents": "read", "actions": "read"}
     assert any("git rev-parse HEAD" in step.get("run", "") for step in jobs["verify-ci"]["steps"])
