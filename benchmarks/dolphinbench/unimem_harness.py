@@ -458,7 +458,7 @@ class BenchmarkHarness:
             if self.options["embedder"] != "none":
                 embedder = _embedder(store, self.options["embedder"])
                 if embedder is None:
-                    raise HarnessError("the embedder is not installed (pip install 'unimem[attention]')")
+                    raise HarnessError("the embedder is not installed (pip install 'unimem-ai[attention]')")
                 embed_mod.search(store, embedder, embedder.encode(["warm"], query=True)[0], 1)
                 _seal(embedder.db)
                 embedder.db.close()

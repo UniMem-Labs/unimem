@@ -53,7 +53,7 @@ def _require_attention():
         from sentence_transformers import SentenceTransformer
     except ImportError as exc:
         print(f"[skip] needs the attention extra (numpy + sentence-transformers): {exc}")
-        print("       pip install 'unimem[attention]'")
+        print("       pip install 'unimem-ai[attention]'")
         return None
     try:
         return SentenceTransformer(MODEL_NAME)

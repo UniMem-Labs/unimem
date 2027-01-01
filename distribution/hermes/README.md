@@ -5,7 +5,7 @@ A Hermes `MemoryProvider` backed by UniMem. Before each turn it recalls the less
 ## Install
 
 ```bash
-pip install unimem                                   # Community edition, free
+pip install unimem-ai                                   # Community edition, free
 export UNIMEM_GATEWAY_TOKEN="$(openssl rand -hex 32)"
 unimem gateway --token "$UNIMEM_GATEWAY_TOKEN"       # http://127.0.0.1:8787
 

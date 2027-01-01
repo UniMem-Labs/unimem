@@ -548,7 +548,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return asyncio.run(run(args))
     except ImportError:
-        print("[smoke] needs the MCP client library: pip install 'unimem[hub-sync]'", file=sys.stderr)
+        print("[smoke] needs the MCP client library: pip install 'unimem-ai[hub-sync]'", file=sys.stderr)
         return 2
     except Exception as exc:
         print(f"[smoke] FAILED: {_diagnose(exc)}", file=sys.stderr)

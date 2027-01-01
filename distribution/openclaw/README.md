@@ -5,7 +5,7 @@ Gives an OpenClaw agent memory that learns from outcomes. Before each prompt it 
 ## Install
 
 ```bash
-pip install unimem                                  # Community edition, free
+pip install unimem-ai                                  # Community edition, free
 export UNIMEM_GATEWAY_TOKEN="$(openssl rand -hex 32)"
 unimem gateway --token "$UNIMEM_GATEWAY_TOKEN"      # serves http://127.0.0.1:8787
 openclaw plugins install @unimem/openclaw-memory

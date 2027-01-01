@@ -314,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"[unimem] error: missing required dependency {_MISSING_DEPENDENCY.name!r} -- "
             "unimem was not installed correctly. Try: pip install -e . "
-            "(or pip install unimem)",
+            "(or pip install unimem-ai)",
             file=sys.stderr,
         )
         return 1
@@ -343,7 +343,7 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"[unimem] error: missing required dependency {exc.name!r} -- "
             "unimem was not installed correctly. Try: pip install -e . "
-            "(or pip install unimem)",
+            "(or pip install unimem-ai)",
             file=sys.stderr,
         )
         return 1

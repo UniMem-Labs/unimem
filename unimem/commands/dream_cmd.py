@@ -68,7 +68,7 @@ def recipe(kind: str, every: str, dest: str | None) -> str:
         "name: unimem dream\non:\n  schedule:\n"
         f'    - cron: "{cron}"\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\njobs:\n  dream:\n'
         "    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n"
-        "      - run: python3 -m pip install unimem\n"
+        "      - run: python3 -m pip install unimem-ai\n"
         f"      - run: {command}\n"
         "        env:\n          UNIMEM_LLM_API_KEY: ${{ secrets.UNIMEM_LLM_API_KEY }}\n"
         "      - uses: actions/upload-artifact@v4\n        with:\n          name: dream\n"
