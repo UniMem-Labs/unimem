@@ -1,0 +1,324 @@
+{
+  "allocation": [],
+  "audited_at": "2027-01-01T11:59:33.272211+00:00",
+  "design": {
+    "baseline": 0.7,
+    "daily_occasions": 80.0,
+    "effect": 0.05,
+    "kit": {
+      "agent_type": "support",
+      "domains": [
+        "escalation",
+        "refunds",
+        "troubleshooting",
+        "tone",
+        "known-issues"
+      ],
+      "key": "support",
+      "occasion": {
+        "example": "ZD-48213",
+        "label": "ticket"
+      },
+      "outcome": {
+        "combine": "all",
+        "signals": [
+          "from_no_reversal",
+          "from_csat",
+          "from_human_takeover"
+        ],
+        "success": "resolved without reopen within 7 days, CSAT of at least 4/5, and no human takeover",
+        "window_days": 7.0
+      },
+      "packs": [],
+      "planning": {
+        "baseline": 0.7,
+        "effect": 0.05,
+        "holdout_rate": 0.5
+      },
+      "regulated": false,
+      "title": "Customer support"
+    },
+    "planned_occasions": 2638,
+    "rate": 0.5,
+    "started_at": "2027-01-01T11:58:15.517044+00:00",
+    "value_per_occasion": null
+  },
+  "deviations": [],
+  "evidence": {
+    "digest": "81f0104d2901721a71f16110302e52076666c9cd4f81ca6ddb6ac4e980197b0b",
+    "file": "assignments.csv",
+    "occasions": 2400,
+    "rows": 2400
+  },
+  "final": true,
+  "harmful": {
+    "memories": [
+      "demo-harmful-memory"
+    ],
+    "recoverable": {
+      "ci_95": [
+        34.41,
+        171.79
+      ],
+      "memories": [
+        "demo-harmful-memory"
+      ],
+      "money": null,
+      "occasions": 105.34
+    },
+    "store_policy": "inform",
+    "withdrawn_automatically": false
+  },
+  "integrity": {
+    "findings": [
+      {
+        "check": "differential_attrition",
+        "detail": "Dropping unresolved occasions is unbiased when the two arms lose them equally, which is what this measures.",
+        "headline": "Both arms are observed at a similar rate (100.0% injected, 100.0% withheld; p=1).",
+        "numbers": {
+          "gap": 0.0,
+          "injected_rate": 1.0,
+          "injected_resolved": 1202,
+          "injected_total": 1202,
+          "maturity_horizon_seconds": null,
+          "p": 1.0,
+          "pending_too_young": 0,
+          "withheld_rate": 1.0,
+          "withheld_resolved": 1198,
+          "withheld_total": 1198
+        },
+        "severity": "OK"
+      },
+      {
+        "check": "censoring_hazard",
+        "detail": "This log does not carry an assignment time and a resolution time for every row, so how long each occasion was watched is unknown. The attrition check still reads the totals; only the timing does not.",
+        "headline": "Reporting schedule not checkable.",
+        "numbers": {},
+        "severity": "OK"
+      },
+      {
+        "check": "arm_balance",
+        "detail": "",
+        "headline": "Withheld share is 49.9%, consistent with the configured 50.0% (p=0.951).",
+        "numbers": {
+          "configured_rate": 0.5,
+          "observed_rate": 0.49916666666666665,
+          "p": 0.9511702692969355,
+          "total": 2400,
+          "withheld": 1198
+        },
+        "severity": "OK"
+      },
+      {
+        "check": "assignment_drift",
+        "detail": "",
+        "headline": "One randomization throughout.",
+        "numbers": {
+          "rates": [
+            0.5
+          ],
+          "salts": [
+            "demo-support-0"
+          ]
+        },
+        "severity": "OK"
+      },
+      {
+        "check": "scorer_drift",
+        "detail": "",
+        "headline": "One retrieval configuration throughout.",
+        "numbers": {
+          "floors": [],
+          "scorers": []
+        },
+        "severity": "OK"
+      },
+      {
+        "check": "consistent_arms",
+        "detail": "",
+        "headline": "Every (lesson, occasion) sits in exactly one arm.",
+        "numbers": {
+          "conflicted": 0,
+          "examples": []
+        },
+        "severity": "OK"
+      },
+      {
+        "check": "treatment_stability",
+        "detail": "",
+        "headline": "All 3 lesson(s) held the same text throughout.",
+        "numbers": {
+          "assignments_without_a_revision": 0,
+          "changed": {},
+          "lessons_tracked": 3
+        },
+        "severity": "OK"
+      },
+      {
+        "check": "outcome_variation",
+        "detail": "",
+        "headline": "1673 of 2400 recorded occasions succeeded.",
+        "numbers": {
+          "resolved": 2400,
+          "succeeded": 1673
+        },
+        "severity": "OK"
+      },
+      {
+        "check": "marginal_eligibility",
+        "detail": "Assignments logged before retrieval evidence was recorded carry no relevance score. Newer assignments will carry one; this check reports on those.",
+        "headline": "No retrieval scores recorded, so eligibility strength cannot be assessed.",
+        "numbers": {
+          "n_not_floor_gated": 0,
+          "n_scored": 0,
+          "n_unscored": 2400
+        },
+        "severity": "OK"
+      },
+      {
+        "check": "assignment_concentration",
+        "detail": "",
+        "headline": "No lesson is absorbing a disproportionate share of occasions.",
+        "numbers": {
+          "counts": {
+            "demo-harmful-memory": 800,
+            "demo-helpful-memory": 800,
+            "demo-neutral-memory": 800
+          },
+          "flagged": [],
+          "median_count": 800,
+          "median_relevance_by_lesson": {}
+        },
+        "severity": "OK"
+      }
+    ],
+    "readable": true,
+    "verdict": "SOUND"
+  },
+  "label": "demo-support",
+  "ledger": [],
+  "ledger_root": "1d8041199d906bc4e6ac2c2a07d08e98720e7000c13bc6d95773e40dfd4c43b6",
+  "memories": [
+    {
+      "ci_high": -0.0858,
+      "ci_low": -0.4284,
+      "e_value": 326935482523.80066,
+      "effect": -0.2627,
+      "lesson_slug": "demo-harmful-memory",
+      "min_detectable_effect": 0.0988,
+      "n_injected": 401,
+      "n_withheld": 399,
+      "note": "Outcomes are WORSE when this is injected. Correlational scoring cannot see this -- only the holdout can.",
+      "p_value": 0.0,
+      "rate_injected": 0.414,
+      "rate_withheld": 0.6767,
+      "significant": true,
+      "verdict": "HURTS"
+    },
+    {
+      "ci_high": 0.3652,
+      "ci_low": 0.1209,
+      "e_value": 1.2470705863070742e+16,
+      "effect": 0.2499,
+      "lesson_slug": "demo-helpful-memory",
+      "min_detectable_effect": 0.0754,
+      "n_injected": 394,
+      "n_withheld": 406,
+      "note": "Injecting this lesson causes better outcomes.",
+      "p_value": 0.0,
+      "rate_injected": 0.9543,
+      "rate_withheld": 0.7044,
+      "significant": true,
+      "verdict": "HELPS"
+    },
+    {
+      "ci_high": 0.1688,
+      "ci_low": -0.1541,
+      "e_value": 0.356236824563797,
+      "effect": 0.0073,
+      "lesson_slug": "demo-neutral-memory",
+      "min_detectable_effect": 0.0899,
+      "n_injected": 407,
+      "n_withheld": 393,
+      "note": "No effect distinguishable from noise, on a sample that could have detected ~9% -- which is smaller than the 10% worth acting on, so this is evidence of absence rather than absence of evidence.",
+      "p_value": 0.817293,
+      "rate_injected": 0.7224,
+      "rate_withheld": 0.715,
+      "significant": false,
+      "verdict": "NO_MEASURABLE_EFFECT"
+    }
+  ],
+  "mode": "sequential",
+  "org_id": "demo-support",
+  "preregistration": {
+    "fingerprint": "9b4bd46d890788ad4b83655a9ca39ad3defcc6de832addddf73039a5137a13b6",
+    "holdout_rate": 0.5,
+    "minimum_practical_effect": 0.05,
+    "notes": "SYNTHETIC DEMO DATA: not a customer measurement",
+    "planned_occasions": 2638,
+    "primary_outcome": "resolved without reopen within 7 days, CSAT of at least 4/5, and no human takeover",
+    "registered_at": "2027-01-01T11:58:15.517044+00:00",
+    "salt": "demo-support-0",
+    "stopping_rule": "sequential"
+  },
+  "preregistration_clean": true,
+  "preregistration_fingerprint": "9b4bd46d890788ad4b83655a9ca39ad3defcc6de832addddf73039a5137a13b6",
+  "schema": 1,
+  "signature": "935ddc9dae1e1ce90db8490a90dd22896ba5afc8b55e4e548f7bc86dea66504f",
+  "signed_over": [
+    "org_id",
+    "audited_at",
+    "ledger_root",
+    "evidence.digest",
+    "preregistration_fingerprint",
+    "record"
+  ],
+  "synthetic": true,
+  "value": {
+    "aggregate_readable": true,
+    "ci_95": [
+      -123.7,
+      109.94
+    ],
+    "memories": [
+      {
+        "ci_high": -34.41,
+        "ci_low": -171.79,
+        "counted": true,
+        "effect": -0.2627,
+        "n_injected": 401,
+        "occasions_improved": -105.34,
+        "slug": "demo-harmful-memory",
+        "verdict": "HURTS",
+        "why_not": ""
+      },
+      {
+        "ci_high": 143.89,
+        "ci_low": 47.63,
+        "counted": true,
+        "effect": 0.2499,
+        "n_injected": 394,
+        "occasions_improved": 98.46,
+        "slug": "demo-helpful-memory",
+        "verdict": "HELPS",
+        "why_not": ""
+      },
+      {
+        "ci_high": 68.7,
+        "ci_low": -62.72,
+        "counted": false,
+        "effect": 0.0073,
+        "n_injected": 407,
+        "occasions_improved": 2.97,
+        "slug": "demo-neutral-memory",
+        "verdict": "NO_MEASURABLE_EFFECT",
+        "why_not": "measured, and the effect is indistinguishable from zero -- so its contribution is zero, which is a result rather than an omission"
+      }
+    ],
+    "money": null,
+    "occasions_improved": -6.88,
+    "readable": true,
+    "reason": "",
+    "value_per_occasion": null
+  }
+}
