@@ -21,6 +21,14 @@ unimem pilot report --dest ./mem --workflow zendesk-tier1 --source-mode live --o
 
 ---
 
+## MCP directory listing
+
+UniMem is listed on [Glama](https://glama.ai/mcp/servers/UniMem-Labs/unimem), where you can browse the server's tools, check its quality score, and test it online using the [MCP Inspector](https://glama.ai/mcp/inspector) before installing anything.
+
+[![UniMem MCP server](https://glama.ai/mcp/servers/UniMem-Labs/unimem/badges/score.svg)](https://glama.ai/mcp/servers/UniMem-Labs/unimem)
+
+---
+
 ## Proof at a glance
 
 UniMem separates **finding past context** from **proving a memory improves outcomes**:
