@@ -1,4 +1,4 @@
-"""unimem — UniMem Protocol client."""
+"""unimem — the measurement layer for agent memory."""
 
 __version__ = "1.0.0"
 PROTOCOL_VERSION = "1.0.0"
