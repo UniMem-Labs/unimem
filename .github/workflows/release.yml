@@ -177,7 +177,11 @@ jobs:
   publish-npm:
     needs: [verify-ci, build, build-typescript]
     # A tag ref only: a manual run publishes when started from a vX.Y.Z tag, never from a branch.
-    if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'push' || !inputs.dry_run)
+    # Gated on repo variable UNIMEM_NPM_PUBLISH=1: npm cannot OIDC-publish a package's first
+    # version (npmjs.com only configures trusted publishers on existing packages), so until
+    # @unimem/sdk has a manual first publish and the trusted publisher is registered, this
+    # job skips rather than failing the release. See outreach runbook notes.
+    if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'push' || !inputs.dry_run) && vars.UNIMEM_NPM_PUBLISH == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm
