@@ -370,7 +370,7 @@ class TestAdoptionSnapshot:
         assert snap["github"]["clones_14d"] == 40
         by_pypi = {item["package"]: item for item in snap["pypi"]}
         assert by_pypi["unimem-client"]["downloads_last_month"] == 80
-        assert by_pypi["unimem"]["status"] == "not_published"
+        assert by_pypi["unimem-ai"]["status"] == "not_published"
         assert all(item["status"] == "not_published" for item in snap["npm"])
         md = snap_mod.render_markdown(snap)
         assert "As of 2026-12-26" in md

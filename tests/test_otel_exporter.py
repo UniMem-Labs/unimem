@@ -170,7 +170,7 @@ def test_importing_the_module_never_requires_the_sdk():
         del sys.modules[name]
     sys.modules["opentelemetry"] = None  # type: ignore[assignment]
     try:
-        with pytest.raises(ImportError, match=r"unimem\[otel\]"):
+        with pytest.raises(ImportError, match=r"unimem-ai\[otel\]"):
             otel_exporter.UniMemSpanExporter(agent_type="support")
     finally:
         del sys.modules["opentelemetry"]

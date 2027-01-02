@@ -337,7 +337,7 @@ class TestCloudProviders:
     def test_a_missing_sdk_degrades_with_the_extra_named(self, monkeypatch, provider, module):
         monkeypatch.setitem(sys.modules, module, None)
         cfg = llm.Config(provider=provider, model="m", api_key="", region="r", project="p")
-        with pytest.raises(llm.LLMUnavailable, match=r"unimem\[llm\]"):
+        with pytest.raises(llm.LLMUnavailable, match=r"unimem-ai\[llm\]"):
             llm.draft("p", config=cfg)
 
     def test_an_sdk_failure_is_unavailable_not_a_crash(self, monkeypatch):
