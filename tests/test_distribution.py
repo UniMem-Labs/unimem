@@ -166,7 +166,7 @@ def test_every_extra_referenced_in_copy_is_declared():
     # "extra not found" warning at exactly the moment they are forming trust.
     with open(os.path.join(os.path.dirname(ROOT), "pyproject.toml"), encoding="utf-8") as fh:
         pyproject = fh.read()
-    section = pyproject[pyproject.find("[project.optional-dependencies]"):]
+    section = pyproject[pyproject.find("[project.optional-dependencies]") :]
     end = section.find("\n[", 1)
     if end != -1:
         section = section[:end]

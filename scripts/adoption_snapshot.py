@@ -173,9 +173,11 @@ def render_markdown(snapshot: dict[str, Any]) -> str:
     if gh.get("status") == "ok":
         extra = ""
         if gh.get("clones_14d") is not None:
-            extra = (f", {gh['clones_14d']} clones / {gh.get('unique_cloners_14d')} unique (14d)"
-                     " — interpretation: clone counts are dominated by CI job checkouts;"
-                     " treat day-over-day unique-cloner jumps as signal, never absolute levels")
+            extra = (
+                f", {gh['clones_14d']} clones / {gh.get('unique_cloners_14d')} unique (14d)"
+                " — interpretation: clone counts are dominated by CI job checkouts;"
+                " treat day-over-day unique-cloner jumps as signal, never absolute levels"
+            )
         lines.append(f"- **GitHub ({gh['repo']}):** {gh['stars']} stars, {gh['forks']} forks{extra}")
     else:
         lines.append(f"- **GitHub ({gh['repo']}):** `{gh.get('status')}`")
