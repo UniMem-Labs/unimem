@@ -58,7 +58,12 @@ _UNRELATED_TOPICS = [
 ]
 
 
-async def _traces(session_factory, org_id, n):
+async def _traces(session_factory, org_id, n, fixed_ids=None):
+    """`fixed_ids` pins the trace ids, making the deterministic-hash arm assignment
+    reproducible run over run. Tests asserting exact integrity-audit verdicts over
+    30+ assignments need this: with random ids the arm split re-randomizes every run,
+    and roughly one run in a thousand lands in the arm-balance test's alpha=0.001
+    tail and fails on noise alone."""
     if n > len(_UNRELATED_TOPICS):
         raise ValueError(f"only {len(_UNRELATED_TOPICS)} unrelated topics available, got n={n}")
     ids = []
@@ -73,6 +78,8 @@ async def _traces(session_factory, org_id, n):
                 tags=[],
                 agent_type="code",
             )
+            if fixed_ids is not None:
+                t.id = fixed_ids[i]
             session.add(t)
             await session.flush()
             ids.append(t.id)
@@ -584,7 +591,11 @@ class TestOperatorCommands:
 
 class TestTheEstimateIsAuditable:
     async def test_the_report_carries_a_validity_verdict(self, session_factory, org):
-        traces = await _traces(session_factory, org, 1)
+        # Same deterministic-split discipline: a random trace id re-randomizes the split
+        # every run, and an extreme-tail split would sink the SOUND verdict on noise alone.
+        # This id also keeps the i%3 resolution rule balanced across arms (gap 0.008),
+        # so differential attrition correctly stays silent.
+        traces = await _traces(session_factory, org, 1, fixed_ids=["00000000-0000-0000-0000-000000000045"])
         for i in range(80):
             await _assign(session_factory, org, traces, f"occ-{i}")
             await _resolve(session_factory, org, f"occ-{i}", i % 3 == 0)
@@ -609,7 +620,9 @@ class TestTheEstimateIsAuditable:
         assert {"differential_attrition", "arm_balance", "consistent_arms"} <= checks
 
     async def test_a_reporting_gap_in_one_arm_is_caught_and_named(self, session_factory, org):
-        traces = await _traces(session_factory, org, 1)
+        # Fixed id: the 120-occasion split is 58:62 (inside the arm-balance band) and the
+        # arm-dependent resolution rule keeps a strong differential — deterministic by construction.
+        traces = await _traces(session_factory, org, 1, fixed_ids=["00000000-0000-0000-0000-000000000045"])
         for i in range(120):
             result = await _assign(session_factory, org, traces, f"occ-{i}")
             injected = bool(result["inject"])
