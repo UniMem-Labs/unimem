@@ -14,7 +14,7 @@ unimem demo                                        # 2. Run the offline holdout 
 unimem install --target claude-code                # 3. Connect Claude Code (or: cursor, codex, windsurf, generic-mcp)
 ```
 
-On Windows there are no prebuilt wheels yet — install straight from the repo instead: `pip install "unimem-ai[serve] @ git+https://github.com/UniMem-Labs/unimem"`.
+On Windows: the engine compiles to native extensions, so a source install needs a full compiler toolchain — the practical paths today are the Linux wheels **inside WSL** (verified end-to-end) or native Windows wheels when they land. Track native Windows wheels in [#29](https://github.com/UniMem-Labs/unimem/issues/29).
 
 For support and engineering workflows, verify live webhook outcome events from **Zendesk**, **Intercom**, or **GitHub** and generate a dated, signed proof report covering **Time, Cost, Risk, and Customer Experience (CX)**:
 
