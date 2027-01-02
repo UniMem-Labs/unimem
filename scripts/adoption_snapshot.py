@@ -22,7 +22,8 @@ import urllib.request
 from typing import Any, Callable
 
 DEFAULT_REPO = "UniMem-Labs/unimem"
-DEFAULT_PYPI_PACKAGES = ("unimem-ai", "unimem-client", "unimem-hermes")  # the bare "unimem" PyPI name is a squatted third-party placeholder — its downloads are never ours
+# The bare "unimem" PyPI name is a squatted third-party placeholder — its downloads are never ours.
+DEFAULT_PYPI_PACKAGES = ("unimem-ai", "unimem-client", "unimem-hermes")
 DEFAULT_NPM_PACKAGES = ("@unimem/openclaw-memory", "n8n-nodes-unimem", "@unimem/sdk")
 MAX_RESPONSE_BYTES = 1_048_576
 _REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
