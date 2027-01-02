@@ -1,5 +1,7 @@
 # UniMem
 
+<!-- mcp-name: io.github.UniMem-Labs/unimem -->
+
 **Shared memory for AI agents that proves which lessons help and automatically withdraws what hurts.**
 
 Most agent memory tools only store and retrieve. When a saved rule goes stale or misleads an agent, retrieval similarity scores keep serving it. UniMem stores lessons, time-aware facts, conversations, and graphs—then tests each memory with a randomized holdout against real task outcomes (CI pass/fail, ticket reopens, escalations). Lessons that measurably hurt are withdrawn automatically with an audit receipt.
