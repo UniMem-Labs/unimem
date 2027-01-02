@@ -6,9 +6,9 @@ description: Install UniMem and set up a store for this project. Use when the us
 Install and check the CLI, then create a store for the function this agent performs.
 
 ```bash
-python3 -m pip install "unimem-ai>=1.0,<2"
-# if pip reports no matching distribution (Windows today — PyPI carries Linux and macOS wheels):
-#   python3 -m pip install "git+https://github.com/UniMem-Labs/unimem"
+python3 -m pip install "unimem-ai[serve]>=1.0,<2"
+# the serve extra carries the MCP runtime — the plugin's server cannot start without it
+# PyPI carries Linux and macOS wheels; on Windows run this inside WSL (native wheels pending)
 unimem doctor
 unimem function list          # support, sales, hr, coding, marketing, robotics, legal, finance, clinical
 unimem init --function <the closest one> --dest .
