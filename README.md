@@ -9,10 +9,12 @@ Most agent memory tools only store and retrieve. When a saved rule goes stale or
 ## 3-command quickstart
 
 ```bash
-pip install unimem-ai                              # 1. Install (Linux wheels; macOS/Windows: pip install git+https://github.com/UniMem-Labs/unimem)
+pip install 'unimem-ai[serve]'                     # 1. Install — Linux + macOS wheels on PyPI (the serve extra carries the MCP runtime)
 unimem demo                                        # 2. Run the offline holdout + auto-withdrawal demo (no API key)
 unimem install --target claude-code                # 3. Connect Claude Code (or: cursor, codex, windsurf, generic-mcp)
 ```
+
+On Windows there are no prebuilt wheels yet — install straight from the repo instead: `pip install "unimem-ai[serve] @ git+https://github.com/UniMem-Labs/unimem"`.
 
 For support and engineering workflows, verify live webhook outcome events from **Zendesk**, **Intercom**, or **GitHub** and generate a dated, signed proof report covering **Time, Cost, Risk, and Customer Experience (CX)**:
 
