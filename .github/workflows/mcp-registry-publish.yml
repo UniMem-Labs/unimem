@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 # Publishes distribution/mcp-registry/server.json to the official MCP registry.
-# Authentication is GitHub Actions OIDC — the io.github.unimem-labs/unimem namespace is
+# Authentication is GitHub Actions OIDC — the io.github.UniMem-Labs/unimem namespace is
 # proven by the repository identity itself, so no stored credential exists anywhere.
 # Run manually after the referenced PyPI package version is live (the registry
 # validates package existence at publish time).
