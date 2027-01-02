@@ -180,7 +180,10 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'push' || !inputs.dry_run)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: pypi
+    # Distinct environment: PyPI permits only one pending publisher per
+    # (owner, repo, workflow, environment) tuple, so the two projects cannot
+    # share the 'pypi' environment. GitHub auto-creates 'pypi-client' on first use.
+    environment: pypi-client
     permissions:
       id-token: write
     steps:
