@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.unimem-labs/unimem",
+  "name": "io.github.UniMem-Labs/unimem",
   "title": "UniMem",
   "description": "Agent memory store that measures, by randomized holdout, which lessons help and which hurt.",
   "version": "1.0.1",
