@@ -174,9 +174,13 @@ def _strip_shared_objects(root: Path, strip_bin: str | None = None) -> None:
     tool = strip_bin if strip_bin is not None else shutil.which("strip")
     if not tool:
         return
+    # GNU binutils strip (Linux) and Xcode strip (macOS) share no long options:
+    # `--strip-unneeded` is GNU-only; the macOS equivalent for compiled Python
+    # extensions is `-x` (drop local symbols) plus `-u` semantics are unwanted here.
+    flags = ["-x"] if sys.platform == "darwin" else ["--strip-unneeded"]
     shared_objects = [str(p) for p in Path(root).rglob("*.so") if p.is_file()]
     for start in range(0, len(shared_objects), 64):
-        subprocess.run([tool, "--strip-unneeded", *shared_objects[start : start + 64]], check=True)
+        subprocess.run([tool, *flags, *shared_objects[start : start + 64]], check=True)
 
 
 def build_cython_extensions(
