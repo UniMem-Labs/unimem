@@ -9,7 +9,7 @@ from unimem_client.client import (
     UniMemClientError,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 __all__ = [
     "LEARNING_OPERATIONS",
     "LEARNING_SCHEMA",
