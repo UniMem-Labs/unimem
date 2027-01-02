@@ -2946,7 +2946,7 @@ def document(app=None) -> dict:
                 "413. When HUB_IP_ALLOWLIST is set, sources outside it get 403 everywhere except /healthz, "
                 "/readyz and /disclosure."
             ),
-            "license": {"name": "UniMem Commercial License", "identifier": "LicenseRef-UniMem-Commercial"},
+            "license": {"name": "Fair Core License 1.0 (ALv2 future license)", "identifier": "LicenseRef-FCL-1.0-ALv2"},
         },
         "tags": [{"name": name, "description": text} for name, text in _TAGS],
         "paths": paths,

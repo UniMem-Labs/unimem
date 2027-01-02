@@ -80,7 +80,7 @@ See the full source-dated breakdown in [docs/memory-benchmarks.md](docs/memory-b
 
 ## Open local core vs. managed Enterprise VPC
 
-UniMem is **not Apache 2.0**. The core engine (`unimem/`) and multi-tenant Hub (`hub/`) are licensed under the **UniMem Commercial License** (`LicenseRef-UniMem-Commercial`, see [LICENSE](LICENSE)). Only thin client SDKs, protocol schemas, and plugins are permissive (`Apache-2.0`; `distribution/n8n/` is `MIT`).
+The core engine (`unimem/`) and multi-tenant Hub (`hub/`) are licensed under the **Fair Core License** (`FCL-1.0-ALv2`, see [LICENSE](LICENSE)): read, use, modify and redistribute for any non-competing purpose — internal production use explicitly included — with license-key-gated commercial features reserved, and every release irrevocably converting to **Apache-2.0 two years after publication**. Thin client SDKs, protocol schemas, and plugins are already permissive (`Apache-2.0`; `distribution/n8n/` is `MIT`).
 
 | Tier | Price | Included tested API recalls | Scope |
 |---|---|---|---|
@@ -174,7 +174,7 @@ For production rollout, backups, and security gates, see [docs/production-readin
 
 ## License
 
-- **Core engine (`unimem/`), multi-tenant server (`hub/`), and compiled distributions:** UniMem Commercial License (`LicenseRef-UniMem-Commercial`, see [LICENSE](LICENSE)). Free for local and single-agent production use under the Community grant in `LICENSE` §1A. **Not Apache 2.0.**
+- **Core engine (`unimem/`), multi-tenant server (`hub/`), and compiled distributions:** Fair Core License (`FCL-1.0-ALv2`, see [LICENSE](LICENSE)) — free for any non-competing use including internal production, modifying and auditing encouraged; paid features stay license-key-gated; each release converts to Apache-2.0 two years after publication.
 - **Thin client SDKs (`sdk/`), protocol schemas (`protocol/`), and plugins (`distribution/`):** `Apache-2.0` (`LICENSES/Apache-2.0.txt`), except `distribution/n8n/`, which is `MIT`.
 - **Adapted third-party code:** See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Benchmark datasets:** Never bundled. `scripts/fetch_memory_benchmarks.py` downloads datasets from upstream publishers at pinned revisions (LoCoMo is CC BY-NC 4.0).

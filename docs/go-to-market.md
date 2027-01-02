@@ -59,7 +59,7 @@ Developers adopt first; operations and security buyers expand later on the exact
 
 | Platform | License / model | Pricing model | Cross-model per-memory holdout? | Auto-withdrawal + audit receipt? |
 |---|---|---|:---:|:---:|
-| **UniMem** | Proprietary core (`LicenseRef-UniMem-Commercial`), Apache-2.0 SDKs/protocol (`distribution/n8n` MIT) | Free Developer (50K recalls/mo), \$29 Growth, \$30K/yr Enterprise (\$0.50/1K all-in) | **Yes** | **Yes** |
+| **UniMem** | Fair Core License core (`FCL-1.0-ALv2`, converts to Apache-2.0 in 2y), Apache-2.0 SDKs/protocol (`distribution/n8n` MIT) | Free Developer (50K recalls/mo), \$29 Growth, \$30K/yr Enterprise (\$0.50/1K all-in) | **Yes** | **Yes** |
 | **Mem0** | Apache-2.0 SDK; platform closed | Free, then custom enterprise (self-serve tiers changed Oct 2026) | No (retrieval benchmarks) | No |
 | **Letta** | Apache-2.0; Letta Cloud closed | Free (3 agents), Pro \$20/mo, Enterprise | No (offline evals / LLM judge) | No |
 | **Zep / Graphiti** | Apache-2.0 Graphiti; Zep Cloud closed | Free, \$125, \$375/mo, Enterprise | No (manual rollback, no counterfactual) | No |
@@ -88,7 +88,7 @@ Developers adopt first; operations and security buyers expand later on the exact
 
 ## Open-core protection & commercial durability
 
-- Core engine (`unimem/`) and multi-tenant server (`hub/`) stay under **`LicenseRef-UniMem-Commercial`**—not Apache-2.0. See [`docs/editions.md`](editions.md).
+- Core engine (`unimem/`) and multi-tenant server (`hub/`) stay under the **Fair Core License** (`FCL-1.0-ALv2`)—source-available, non-compete, converting to Apache-2.0 two years after each release. See [`docs/editions.md`](editions.md).
 - Production Hub and Enterprise VPC deployments ship as compiled, zero-source artifacts built in [`.github/workflows/private-release.yml`](../.github/workflows/private-release.yml) with pinned Ed25519 license verification.
 - Thin SDKs, protocol schemas, and agent plugins stay permissive (`Apache-2.0`, `distribution/n8n` `MIT`) to maximize adoption with zero lock-in.
 - Runtime telemetry is strictly **off by default**; public adoption snapshots are pulled on demand by maintainers via [`scripts/adoption_snapshot.py`](../scripts/adoption_snapshot.py).
