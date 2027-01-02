@@ -7,7 +7,7 @@ Most agent memory tools only store and retrieve. When a saved rule goes stale or
 ## 3-command quickstart
 
 ```bash
-pip install -e .                                   # 1. Install locally (Python 3.10+, PyYAML only)
+pip install unimem-ai                              # 1. Install (Linux wheels; macOS/Windows: pip install git+https://github.com/UniMem-Labs/unimem)
 unimem demo                                        # 2. Run the offline holdout + auto-withdrawal demo (no API key)
 unimem install --target claude-code                # 3. Connect Claude Code (or: cursor, codex, windsurf, generic-mcp)
 ```
