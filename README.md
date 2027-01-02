@@ -62,6 +62,12 @@ UniMem separates **finding past context** from **proving a memory improves outco
 
 <sub>`unimem demo` simulates ticket outcomes with planted effects so you can verify the math against known ground truth. The store, randomization, integrity audit, analysis, and withdrawal are the real product.  Pass `--keep DIR` to inspect the resulting store — or browse a committed example run in [examples/withdrawal-evidence](examples/withdrawal-evidence/), including the signed withdrawal record and transparency log.</sub>
 
+A complete signed proof report — the artifact a pilot customer receives — is committed at [examples/proof-report](examples/proof-report/) with raw rows, the pre-registered design, and a published demo issuer key, so every figure can be recomputed independently:
+
+```bash
+unimem proof verify examples/proof-report --key-file examples/proof-report/demo-issuer.key
+```
+
 ---
 
 ## Why not just OpenAI, Anthropic, AWS AgentCore, or Mem0?
