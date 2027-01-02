@@ -19,7 +19,7 @@ dependencies = [
 performance = ["numpy>=1.24,<3.0"]  # Optional batched exact retrieval and effect-field linear algebra.
 # Public log signatures for effect proofs; the optional RISC Zero host is built from zk/.
 zk = ["cryptography>=51.0.1,<52.0"]
-attest = ["cryptography>=51.0.1,<52", "PyJWT>=2.10.1,<3"]
+attest = ["cryptography>=51.0.1,<52", "PyJWT>=2.10.1,<2.16"]  # <2.16: 2.16.0 (Jan 2) deprecates non-Key inputs, breaking -W error suites; migrate post-launch
 providers = ["pydantic>=2.12,<3.0"]
 code = ["tree-sitter>=0.26.1,<0.27", "tree-sitter-typescript>=0.23.2,<0.24"]
 ontology = [
